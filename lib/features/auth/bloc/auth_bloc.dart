@@ -1,0 +1,50 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hisab_kitab/core/network/session_manager.dart';
+import 'package:hisab_kitab/features/auth/bloc/auth_event.dart';
+import 'package:hisab_kitab/features/auth/bloc/auth_state.dart';
+
+class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  AuthBloc() : super(AuthInitial()) {
+    on<AppStarted>(_onAppStarted);
+    on<UserLoggedIn>(_onUserLoggedIn);
+    on<UserLoggedOut>(_onUserLoggedOut);
+  }
+
+  Future<void> _onAppStarted(
+      AppStarted event,
+      Emitter<AuthState> emit,
+      ) async {
+    emit(AuthLoading());
+
+    await SessionManager.instance.loadSession();
+
+    final session =
+        SessionManager.instance.session;
+
+    if (session != null) {
+      emit(AuthAuthenticated(session));
+    } else {
+      emit(AuthUnauthenticated());
+    }
+  }
+
+  Future<void> _onUserLoggedIn(
+      UserLoggedIn event,
+      Emitter<AuthState> emit,
+      ) async {
+    await SessionManager.instance
+        .saveSession(event.session);
+
+    emit(AuthAuthenticated(event.session));
+  }
+
+  Future<void> _onUserLoggedOut(
+      UserLoggedOut event,
+      Emitter<AuthState> emit,
+      ) async {
+    await SessionManager.instance
+        .clearSession();
+
+    emit(AuthUnauthenticated());
+  }
+}
