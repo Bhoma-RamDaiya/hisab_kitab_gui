@@ -137,7 +137,7 @@ class _AppScaffoldContentState extends State<_AppScaffoldContent> {
         appBar: appBar,
         drawer: isDesktop
             ? null
-            : AppNavigationDrawer(menuItems: widget.menuItems),
+            : AppSidebar(menuItems: widget.menuItems),
         endDrawer: const AppEndDrawer(),
         body: SafeArea(
           child: isDesktop

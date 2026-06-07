@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
-import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 import 'package:hisab_kitab/core/router/routes.dart';
 import 'package:hisab_kitab/features/dashboard/bloc/dashboard_bloc.dart';
@@ -16,7 +15,7 @@ class DashboardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final themeColors = context.appColors;
 
     return BlocProvider(
       create: (_) => DashboardBloc(),
@@ -27,11 +26,6 @@ class DashboardView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // --- Custom Top Search and Profile Bar ---
-                _buildTopBar(context, isDark),
-
-                const SizedBox(height: AppSpacing.lg),
-
                 // --- Dashboard Overview Header Row ---
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -42,7 +36,7 @@ class DashboardView extends StatelessWidget {
                         Text(
                           'Dashboard Overview',
                           style: AppTextStyles.pageTitle.copyWith(
-                            color: isDark ? Colors.white : AppColors.textPrimary,
+                            color: themeColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -60,26 +54,26 @@ class DashboardView extends StatelessWidget {
                               const SnackBar(content: Text('Pasted from divriots successfully.')),
                             );
                           },
-                          backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-                          foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
-                          side: BorderSide(color: isDark ? Colors.white24 : AppColors.border),
+                          backgroundColor: themeColors.mutedSurface,
+                          foregroundColor: themeColors.textPrimary,
+                          side: BorderSide(color: themeColors.border),
                           icon: const Icon(Icons.paste_rounded, size: 16),
                           child: const Text('Paste from divriots'),
                         ),
                         const SizedBox(width: 8),
                         AppAnimatedButton(
-                          onTap: () => context.go(AppRoutes.workers),
-                          backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-                          foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
-                          side: BorderSide(color: isDark ? Colors.white24 : AppColors.border),
+                          onTap: () => _go(context, AppRoutes.workers),
+                          backgroundColor: themeColors.mutedSurface,
+                          foregroundColor: themeColors.textPrimary,
+                          side: BorderSide(color: themeColors.border),
                           icon: const Icon(Icons.person_add_rounded, size: 16),
                           child: const Text('Add Worker'),
                         ),
                         const SizedBox(width: 8),
                         AppAnimatedButton(
-                          onTap: () => context.go(AppRoutes.billingCreate),
-                          backgroundColor: const Color(0xFF4F46E5),
-                          foregroundColor: Colors.white,
+                          onTap: () => _go(context, AppRoutes.billingCreate),
+                          backgroundColor: themeColors.primaryAction,
+                          foregroundColor: themeColors.onPrimaryAction,
                           icon: const Icon(Icons.add_box_rounded, size: 16),
                           child: const Text('Add Invoice'),
                         ),
@@ -102,13 +96,13 @@ class DashboardView extends StatelessWidget {
                     // Left: Weekly Progress Graph
                     Expanded(
                       flex: 2,
-                      child: _buildWeeklyProgress(context, state.activeTab, isDark),
+                      child: _buildWeeklyProgress(context, state.activeTab),
                     ),
                     const SizedBox(width: AppSpacing.lg),
                     // Right: Payment Activity Timeline
                     Expanded(
                       flex: 1,
-                      child: _buildPaymentActivity(context, isDark),
+                      child: _buildPaymentActivity(context),
                     ),
                   ],
                 ),
@@ -122,16 +116,16 @@ class DashboardView extends StatelessWidget {
                     Text(
                       'Recent Orders',
                       style: AppTextStyles.sectionTitle.copyWith(
-                        color: isDark ? Colors.white : AppColors.textPrimary,
+                        color: themeColors.textPrimary,
                       ),
                     ),
                     TextButton(
-                      onPressed: () => context.go(AppRoutes.orders),
+                      onPressed: () => _go(context, AppRoutes.orders),
                       child: const Text(
                         'View All',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF4F46E5),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -150,66 +144,8 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildTopBar(BuildContext context, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1F2D3D) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.search, color: Colors.grey),
-          const SizedBox(width: 8),
-          const Expanded(
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search orders, workers, or payments...',
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () => context.go(AppRoutes.notifications),
-          ),
-          IconButton(
-            icon: const Icon(Icons.help_outline),
-            onPressed: () {},
-          ),
-          const SizedBox(width: 8),
-          Container(height: 32, width: 1, color: Colors.grey.withOpacity(0.3)),
-          const SizedBox(width: 12),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                'Alex Thompson',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-              ),
-              Text(
-                'FLEET MANAGER',
-                style: TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-          const SizedBox(width: 8),
-          const CircleAvatar(
-            radius: 16,
-            backgroundImage: NetworkImage('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildKpis(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final themeColors = context.appColors;
 
     final kpis = [
       _KpiModel(
@@ -276,16 +212,16 @@ class DashboardView extends StatelessWidget {
         crossAxisCount: gridCount,
         crossAxisSpacing: AppSpacing.md,
         mainAxisSpacing: AppSpacing.md,
-        mainAxisExtent: 110,
+        mainAxisExtent: 140,
       ),
       itemBuilder: (context, index) {
         final kpi = kpis[index];
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF253649) : Colors.white,
+            color: themeColors.cardSurface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+            border: Border.all(color: themeColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,7 +234,7 @@ class DashboardView extends StatelessWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: isDark ? kpi.iconColor.withOpacity(0.15) : kpi.iconBgColor,
+                      color: kpi.iconBgColor,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(kpi.icon, color: kpi.iconColor, size: 20),
@@ -336,7 +272,7 @@ class DashboardView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  color: themeColors.textPrimary,
                 ),
               ),
             ],
@@ -346,14 +282,16 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildWeeklyProgress(BuildContext context, String activeTab, bool isDark) {
+  Widget _buildWeeklyProgress(BuildContext context, String activeTab) {
+    final themeColors = context.appColors;
+
     return Container(
       padding: const EdgeInsets.all(20),
       height: 380,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
+        color: themeColors.cardSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+        border: Border.all(color: themeColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,14 +305,14 @@ class DashboardView extends StatelessWidget {
               ),
               Container(
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withOpacity(0.05) : const Color(0xFFF3F4F6),
+                  color: themeColors.mutedSurface,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 padding: const EdgeInsets.all(2),
                 child: Row(
                   children: [
-                    _buildGraphTabButton(context, 'Revenue', activeTab, isDark),
-                    _buildGraphTabButton(context, 'Orders', activeTab, isDark),
+                    _buildGraphTabButton(context, 'Revenue', activeTab),
+                    _buildGraphTabButton(context, 'Orders', activeTab),
                   ],
                 ),
               ),
@@ -386,7 +324,7 @@ class DashboardView extends StatelessWidget {
             height: 240,
             child: CustomPaint(
               size: Size.infinite,
-              painter: _WeeklyProgressPainter(isDark: isDark),
+              painter: _WeeklyProgressPainter(gridColor: themeColors.chartGrid),
             ),
           ),
           const SizedBox(height: 12),
@@ -407,8 +345,9 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildGraphTabButton(BuildContext context, String tab, String activeTab, bool isDark) {
+  Widget _buildGraphTabButton(BuildContext context, String tab, String activeTab) {
     final active = activeTab == tab;
+    final themeColors = context.appColors;
     return GestureDetector(
       onTap: () {
         context.read<DashboardBloc>().add(ChangeGraphTab(tab));
@@ -416,12 +355,12 @@ class DashboardView extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: active ? (isDark ? const Color(0xFF1F2D3D) : Colors.white) : Colors.transparent,
+          color: active ? themeColors.pageSurface : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
           boxShadow: active
               ? [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: themeColors.shadow,
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   )
@@ -431,7 +370,7 @@ class DashboardView extends StatelessWidget {
         child: Text(
           tab,
           style: TextStyle(
-            color: active ? AppColors.textPrimary : Colors.grey,
+            color: active ? themeColors.textPrimary : themeColors.textMuted,
             fontWeight: active ? FontWeight.bold : FontWeight.w500,
             fontSize: 12,
           ),
@@ -440,7 +379,9 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentActivity(BuildContext context, bool isDark) {
+  Widget _buildPaymentActivity(BuildContext context) {
+    final themeColors = context.appColors;
+
     final activities = [
       _ActivityModel(
         title: 'Payment Received',
@@ -483,9 +424,9 @@ class DashboardView extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       height: 380,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
+        color: themeColors.cardSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+        border: Border.all(color: themeColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -511,7 +452,7 @@ class DashboardView extends StatelessWidget {
                             width: 28,
                             height: 28,
                             decoration: BoxDecoration(
-                              color: isDark ? act.iconColor.withOpacity(0.15) : act.iconBg,
+                              color: act.iconBg,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(act.icon, color: act.iconColor, size: 14),
@@ -520,7 +461,7 @@ class DashboardView extends StatelessWidget {
                             Expanded(
                               child: Container(
                                 width: 2,
-                                color: Colors.grey.withOpacity(0.2),
+                                color: Colors.grey.withValues(alpha: 0.2),
                                 margin: const EdgeInsets.symmetric(vertical: 4),
                               ),
                             ),
@@ -556,7 +497,7 @@ class DashboardView extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               act.time,
-                              style: TextStyle(color: Colors.grey.withOpacity(0.8), fontSize: 9, fontWeight: FontWeight.w500),
+                              style: TextStyle(color: Colors.grey.withValues(alpha: 0.8), fontSize: 9, fontWeight: FontWeight.w500),
                             ),
                             const SizedBox(height: 12),
                           ],
@@ -570,11 +511,11 @@ class DashboardView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           AppAnimatedButton(
-            onTap: () => context.go(AppRoutes.payments),
+            onTap: () => _go(context, AppRoutes.payments),
             isFullWidth: true,
-            backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-            foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
-            side: BorderSide(color: isDark ? Colors.white24 : AppColors.border),
+            backgroundColor: themeColors.mutedSurface,
+            foregroundColor: themeColors.textPrimary,
+            side: BorderSide(color: themeColors.border),
             child: const Text('View Transaction History'),
           ),
         ],
@@ -583,7 +524,7 @@ class DashboardView extends StatelessWidget {
   }
 
   Widget _buildOrdersTable(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final themeColors = context.appColors;
 
     final orders = [
       _OrderModel(
@@ -633,9 +574,9 @@ class DashboardView extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
+        color: themeColors.cardSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+        border: Border.all(color: themeColors.border),
       ),
       child: Table(
         columnWidths: const {
@@ -648,7 +589,7 @@ class DashboardView extends StatelessWidget {
           // Header
           TableRow(
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1F2D3D) : const Color(0xFFF8FAFC),
+              color: themeColors.elevatedSurface,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(12),
                 topRight: Radius.circular(12),
@@ -679,7 +620,7 @@ class DashboardView extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: isDark ? Colors.white12 : AppColors.border,
+                    color: themeColors.border,
                   ),
                 ),
               ),
@@ -735,21 +676,26 @@ class DashboardView extends StatelessWidget {
                 ),
               ],
             );
-          }).toList(),
+          }),
         ],
       ),
     );
   }
+
+  void _go(BuildContext context, String routePath) {
+    context.read<LayoutBloc>().add(SetActiveRoute(routePath));
+    context.go(routePath);
+  }
 }
 
 class _WeeklyProgressPainter extends CustomPainter {
-  final bool isDark;
-  _WeeklyProgressPainter({required this.isDark});
+  final Color gridColor;
+  _WeeklyProgressPainter({required this.gridColor});
 
   @override
   void paint(Canvas canvas, Size size) {
     final paintGrid = Paint()
-      ..color = isDark ? Colors.white10 : Colors.black.withOpacity(0.04)
+      ..color = gridColor
       ..strokeWidth = 1;
 
     // Draw horizontal grids

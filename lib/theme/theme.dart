@@ -476,6 +476,26 @@ class AppTheme {
     scaffoldBackgroundColor: AppColors.scaffoldBg,
     canvasColor: AppColors.cardBg,
     dividerColor: AppColors.border,
+    extensions: const [
+      AppThemeColors(
+        pageSurface: AppColors.cardBg,
+        cardSurface: AppColors.cardBg,
+        elevatedSurface: AppColors.surfaceAlt,
+        mutedSurface: AppColors.borderLight,
+        hoverSurface: Color(0x05000000),
+        activeSurface: AppColors.primaryLight,
+        border: AppColors.border,
+        subtleBorder: AppColors.borderLight,
+        textPrimary: AppColors.textPrimary,
+        textSecondary: AppColors.textSecondary,
+        textMuted: AppColors.textMuted,
+        iconMuted: AppColors.textSecondary,
+        primaryAction: AppColors.primary,
+        onPrimaryAction: AppColors.textOnPrimary,
+        chartGrid: Color(0x0A000000),
+        shadow: AppColors.shadowColor,
+      ),
+    ],
 
     // --- AppBar ---
     appBarTheme: const AppBarTheme(
@@ -742,6 +762,27 @@ class AppTheme {
 
     scaffoldBackgroundColor: const Color(0xFF1A2535),
     canvasColor: const Color(0xFF1F2D3D),
+    dividerColor: const Color(0xFF374151),
+    extensions: const [
+      AppThemeColors(
+        pageSurface: Color(0xFF1F2D3D),
+        cardSurface: Color(0xFF253649),
+        elevatedSurface: Color(0xFF1F2D3D),
+        mutedSurface: Color(0x0DFFFFFF),
+        hoverSurface: Color(0x0AFFFFFF),
+        activeSurface: Color(0x262563EB),
+        border: Color(0x1FFFFFFF),
+        subtleBorder: Color(0x14FFFFFF),
+        textPrimary: Colors.white,
+        textSecondary: Color(0xB3FFFFFF),
+        textMuted: Color(0x8AFFFFFF),
+        iconMuted: Color(0xB3FFFFFF),
+        primaryAction: AppColors.primaryAccent,
+        onPrimaryAction: Colors.white,
+        chartGrid: Color(0x1AFFFFFF),
+        shadow: Color(0x33000000),
+      ),
+    ],
 
     appBarTheme: const AppBarTheme(
       backgroundColor: Color(0xFF1F2D3D),
@@ -761,8 +802,6 @@ class AppTheme {
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
     ),
-
-    dividerColor: const Color(0xFF374151),
 
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -818,4 +857,105 @@ extension ThemeContextExtension on BuildContext {
   ThemeData get theme => Theme.of(this);
   TextTheme get textTheme => Theme.of(this).textTheme;
   ColorScheme get colors => Theme.of(this).colorScheme;
+  AppThemeColors get appColors => Theme.of(this).extension<AppThemeColors>()!;
+}
+
+class AppThemeColors extends ThemeExtension<AppThemeColors> {
+  final Color pageSurface;
+  final Color cardSurface;
+  final Color elevatedSurface;
+  final Color mutedSurface;
+  final Color hoverSurface;
+  final Color activeSurface;
+  final Color border;
+  final Color subtleBorder;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textMuted;
+  final Color iconMuted;
+  final Color primaryAction;
+  final Color onPrimaryAction;
+  final Color chartGrid;
+  final Color shadow;
+
+  const AppThemeColors({
+    required this.pageSurface,
+    required this.cardSurface,
+    required this.elevatedSurface,
+    required this.mutedSurface,
+    required this.hoverSurface,
+    required this.activeSurface,
+    required this.border,
+    required this.subtleBorder,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textMuted,
+    required this.iconMuted,
+    required this.primaryAction,
+    required this.onPrimaryAction,
+    required this.chartGrid,
+    required this.shadow,
+  });
+
+  @override
+  AppThemeColors copyWith({
+    Color? pageSurface,
+    Color? cardSurface,
+    Color? elevatedSurface,
+    Color? mutedSurface,
+    Color? hoverSurface,
+    Color? activeSurface,
+    Color? border,
+    Color? subtleBorder,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textMuted,
+    Color? iconMuted,
+    Color? primaryAction,
+    Color? onPrimaryAction,
+    Color? chartGrid,
+    Color? shadow,
+  }) {
+    return AppThemeColors(
+      pageSurface: pageSurface ?? this.pageSurface,
+      cardSurface: cardSurface ?? this.cardSurface,
+      elevatedSurface: elevatedSurface ?? this.elevatedSurface,
+      mutedSurface: mutedSurface ?? this.mutedSurface,
+      hoverSurface: hoverSurface ?? this.hoverSurface,
+      activeSurface: activeSurface ?? this.activeSurface,
+      border: border ?? this.border,
+      subtleBorder: subtleBorder ?? this.subtleBorder,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textMuted: textMuted ?? this.textMuted,
+      iconMuted: iconMuted ?? this.iconMuted,
+      primaryAction: primaryAction ?? this.primaryAction,
+      onPrimaryAction: onPrimaryAction ?? this.onPrimaryAction,
+      chartGrid: chartGrid ?? this.chartGrid,
+      shadow: shadow ?? this.shadow,
+    );
+  }
+
+  @override
+  AppThemeColors lerp(ThemeExtension<AppThemeColors>? other, double t) {
+    if (other is! AppThemeColors) return this;
+    return AppThemeColors(
+      pageSurface: Color.lerp(pageSurface, other.pageSurface, t)!,
+      cardSurface: Color.lerp(cardSurface, other.cardSurface, t)!,
+      elevatedSurface: Color.lerp(elevatedSurface, other.elevatedSurface, t)!,
+      mutedSurface: Color.lerp(mutedSurface, other.mutedSurface, t)!,
+      hoverSurface: Color.lerp(hoverSurface, other.hoverSurface, t)!,
+      activeSurface: Color.lerp(activeSurface, other.activeSurface, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      subtleBorder: Color.lerp(subtleBorder, other.subtleBorder, t)!,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
+      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
+      textMuted: Color.lerp(textMuted, other.textMuted, t)!,
+      iconMuted: Color.lerp(iconMuted, other.iconMuted, t)!,
+      primaryAction: Color.lerp(primaryAction, other.primaryAction, t)!,
+      onPrimaryAction: Color.lerp(onPrimaryAction, other.onPrimaryAction, t)!,
+      chartGrid: Color.lerp(chartGrid, other.chartGrid, t)!,
+      shadow: Color.lerp(shadow, other.shadow, t)!,
+    );
+  }
 }

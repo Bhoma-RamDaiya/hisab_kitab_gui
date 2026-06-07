@@ -5,12 +5,14 @@ import 'package:equatable/equatable.dart';
 // ── STATE ──────────────────────────────────────────────────
 class LayoutState extends Equatable {
   final bool isSidebarCollapsed;
+  final bool visuallyCollapsed; // ← used by widgets instead of isSidebarCollapsed
   final Widget? endDrawerContent;
   final String? activeRoute;
   final int endDrawerTriggerCount;
 
   const LayoutState({
     this.isSidebarCollapsed = false,
+    this.visuallyCollapsed = false,
     this.endDrawerContent,
     this.activeRoute,
     this.endDrawerTriggerCount = 0,
@@ -18,12 +20,14 @@ class LayoutState extends Equatable {
 
   LayoutState copyWith({
     bool? isSidebarCollapsed,
+    bool? visuallyCollapsed,
     Widget? Function()? endDrawerContent,
     String? activeRoute,
     int? endDrawerTriggerCount,
   }) {
     return LayoutState(
       isSidebarCollapsed: isSidebarCollapsed ?? this.isSidebarCollapsed,
+      visuallyCollapsed: visuallyCollapsed ?? this.visuallyCollapsed,
       endDrawerContent: endDrawerContent != null ? endDrawerContent() : this.endDrawerContent,
       activeRoute: activeRoute ?? this.activeRoute,
       endDrawerTriggerCount: endDrawerTriggerCount ?? this.endDrawerTriggerCount,
@@ -32,11 +36,12 @@ class LayoutState extends Equatable {
 
   @override
   List<Object?> get props => [
-        isSidebarCollapsed,
-        endDrawerContent,
-        activeRoute,
-        endDrawerTriggerCount,
-      ];
+    isSidebarCollapsed,
+    visuallyCollapsed,
+    endDrawerContent,
+    activeRoute,
+    endDrawerTriggerCount,
+  ];
 }
 
 // ── EVENTS ─────────────────────────────────────────────────
@@ -75,6 +80,15 @@ class SetActiveRoute extends LayoutEvent {
   List<Object?> get props => [routePath];
 }
 
+// internal event, not exposed outside
+class _SetVisuallyCollapsed extends LayoutEvent {
+  final bool collapsed;
+  const _SetVisuallyCollapsed(this.collapsed);
+
+  @override
+  List<Object?> get props => [collapsed];
+}
+
 // ── BLOC ───────────────────────────────────────────────────
 class LayoutBloc extends Bloc<LayoutEvent, LayoutState> {
   LayoutBloc() : super(const LayoutState()) {
@@ -83,14 +97,50 @@ class LayoutBloc extends Bloc<LayoutEvent, LayoutState> {
     on<ShowEndDrawer>(_onShowEndDrawer);
     on<ClearEndDrawer>(_onClearEndDrawer);
     on<SetActiveRoute>(_onSetActiveRoute);
+    on<_SetVisuallyCollapsed>(_onSetVisuallyCollapsed);
   }
 
   void _onToggleSidebar(ToggleSidebar event, Emitter<LayoutState> emit) {
-    emit(state.copyWith(isSidebarCollapsed: !state.isSidebarCollapsed));
+    final collapsing = !state.isSidebarCollapsed;
+
+    if (collapsing) {
+      // COLLAPSING: flip visual immediately so widgets switch before container shrinks
+      emit(state.copyWith(
+        isSidebarCollapsed: true,
+        visuallyCollapsed: true,
+      ));
+    } else {
+      // EXPANDING: start width animation immediately but keep widgets
+      // in collapsed state until animation finishes (300ms)
+      emit(state.copyWith(
+        isSidebarCollapsed: false,
+        visuallyCollapsed: true, // still collapsed visually
+      ));
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (!isClosed) add(const _SetVisuallyCollapsed(false));
+      });
+    }
   }
 
   void _onSetSidebarCollapsed(SetSidebarCollapsed event, Emitter<LayoutState> emit) {
-    emit(state.copyWith(isSidebarCollapsed: event.collapsed));
+    if (event.collapsed) {
+      emit(state.copyWith(
+        isSidebarCollapsed: true,
+        visuallyCollapsed: true,
+      ));
+    } else {
+      emit(state.copyWith(
+        isSidebarCollapsed: false,
+        visuallyCollapsed: true,
+      ));
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (!isClosed) add(const _SetVisuallyCollapsed(false));
+      });
+    }
+  }
+
+  void _onSetVisuallyCollapsed(_SetVisuallyCollapsed event, Emitter<LayoutState> emit) {
+    emit(state.copyWith(visuallyCollapsed: event.collapsed));
   }
 
   void _onShowEndDrawer(ShowEndDrawer event, Emitter<LayoutState> emit) {

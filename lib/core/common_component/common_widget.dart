@@ -414,7 +414,7 @@ class AppTextFieldFormWidget extends StatefulWidget {
 
   const AppTextFieldFormWidget({
     Key? key,
-    this.height = 48,
+    this.height = 75,
     this.width,
     this.hint = '',
     this.label,

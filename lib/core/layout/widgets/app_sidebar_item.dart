@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/layout/models/app_sidebar_item_model.dart';
 
-class AppSidebarItem extends StatelessWidget {
+class AppSidebarItem extends StatefulWidget {
   final AppSidebarItemModel item;
   final bool isActive;
   final bool isCollapsed;
   final VoidCallback onTap;
+  final AnimationController animationController;
 
   const AppSidebarItem({
     super.key,
@@ -14,110 +15,106 @@ class AppSidebarItem extends StatelessWidget {
     required this.isActive,
     required this.isCollapsed,
     required this.onTap,
+    required this.animationController,
   });
 
   @override
+  State<AppSidebarItem> createState() => _AppSidebarItemState();
+}
+
+class _AppSidebarItemState extends State<AppSidebarItem> {
+  late Animation<double> _fadeAnimation;
+  bool _hovered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Fade animation: controller=0(expanded) → text visible
+    //                 controller=1(collapsed) → text invisible
+    // So we REVERSE it: 0=invisible, 1=visible → use (1 - controller)
+    _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(
+        parent: widget.animationController,
+        curve: Curves.easeIn,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final activeColor = AppColors.primary;
-    final activeBg = isDark
-        ? AppColors.primary.withValues(alpha:0.15)
-        : AppColors.primaryLight;
-
-    final hoverColor = isDark
-        ? Colors.white.withValues(alpha:0.04)
-        : Colors.black.withValues(alpha:0.02);
-
-    final contentColor = isActive
-        ? activeColor
-        : (isDark ? Colors.white70 : AppColors.textSecondary);
-
-    if (isCollapsed) {
-      return Tooltip(
-        message: item.title,
+    final themeColors = context.appColors;
+    final activeColor = themeColors.primaryAction;
+    final activeBg = themeColors.activeSurface;
+    final hoverColor = themeColors.hoverSurface;
+    final contentColor = widget.isActive ? activeColor : themeColors.textSecondary;
+    return Tooltip(
+      message: widget.isCollapsed ? widget.item.title : '',
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        cursor: SystemMouseCursors.click,
         child: Container(
           margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
           child: InkWell(
-            onTap: onTap,
+            onTap: widget.onTap,
             borderRadius: BorderRadius.circular(AppRadius.md),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: isActive ? activeBg : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(
-                      color: isActive ? activeColor.withValues(alpha:0.3) : Colors.transparent,
-                      width: 1,
-                    ),
-                  ),
-                  child: Icon(
-                    item.icon,
-                    color: contentColor,
-                    size: 22,
-                  ),
+            hoverColor: hoverColor,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              decoration: BoxDecoration(
+                color: widget.isActive
+                    ? activeBg
+                    : _hovered
+                    ? hoverColor
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(
+                  color: widget.isActive
+                      ? activeColor.withValues(alpha: 0.2)
+                      : Colors.transparent,
+                  width: 1,
                 ),
-                if (item.badge != null)
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: item.badge!,
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          hoverColor: hoverColor,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: isActive ? activeBg : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(
-                color: isActive ? activeColor.withValues(alpha:0.2) : Colors.transparent,
-                width: 1,
               ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  item.icon,
-                  color: contentColor,
-                  size: 20,
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 14,
-                      fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                      color: contentColor,
+              child: Row(
+                mainAxisAlignment: widget.isCollapsed
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
+                children: [
+                  Icon(widget.item.icon, color: contentColor, size: 20),
+                  // Flexible makes the faded content YIELD space during animation
+                  // exactly like SidebarXCell uses Flexible(flex:6) on its text
+                  Flexible(
+                    child: FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(width: 16),
+                          Flexible(
+                            child: Text(
+                              widget.item.title,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 14,
+                                fontWeight: widget.isActive
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: contentColor,
+                              ),
+                            ),
+                          ),
+                          if (widget.item.badge != null) ...[
+                            const SizedBox(width: 8),
+                            widget.item.badge!,
+                          ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                if (item.badge != null) ...[
-                  const SizedBox(width: 8),
-                  item.badge!,
                 ],
-              ],
+              ),
             ),
           ),
         ),

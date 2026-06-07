@@ -73,7 +73,7 @@ class _WorkersViewState extends State<WorkersView> {
         initials: 'LD',
       ),
     ];
-
+print('This is the workers UI');
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SingleChildScrollView(

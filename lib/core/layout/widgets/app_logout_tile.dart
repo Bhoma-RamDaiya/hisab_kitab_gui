@@ -6,7 +6,8 @@ import 'package:hisab_kitab/features/auth/bloc/auth_event.dart';
 import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
 
 class AppLogoutTile extends StatelessWidget {
-  const AppLogoutTile({super.key});
+  final bool isHeader;
+  const AppLogoutTile({super.key, this.isHeader= false});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +15,7 @@ class AppLogoutTile extends StatelessWidget {
       builder: (context, layoutState) {
         final isCollapsed = layoutState.isSidebarCollapsed;
 
-        if (isCollapsed) {
+        if (isCollapsed|| isHeader) {
           return Tooltip(
             message: 'Logout',
             child: InkWell(
