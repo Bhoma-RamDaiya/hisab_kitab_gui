@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 import 'package:hisab_kitab/core/common_component/side_bar_wrapper.dart';
 import 'package:hisab_kitab/core/layout/widgets/app_logout_tile.dart';
 import 'package:hisab_kitab/core/layout/widgets/app_profile_section.dart';
@@ -22,150 +23,124 @@ class AppSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeColors = context.appColors;
 
-    return BlocBuilder<LayoutBloc, LayoutState>(
-      builder: (context, layoutState) {
-        return BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, authState) {
-            String? userRole;
-            if (authState is AuthAuthenticated) {
-              userRole = authState.session.userRole.toLowerCase();
-            }
-
-            final filteredItems = menuItems.where((item) {
-              if (item.permittedRoles == null || item.permittedRoles!.isEmpty) return true;
-              if (userRole == null) return false;
-              return item.permittedRoles!.map((r) => r.toLowerCase()).contains(userRole);
-            }).toList();
-
-            return  SidebarAnimationWrapper(
-              isCollapsed: layoutState.isSidebarCollapsed,
-              builder: (context, visuallyCollapsed, currentWidth, animationController) {
-                return Container(
-                  width: currentWidth,
-                  height: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).canvasColor,
-                    border: Border(
-                      right: BorderSide(color: themeColors.border, width: 1),
+    return Material(
+      child: BlocBuilder<LayoutBloc, LayoutState>(
+        builder: (context, layoutState) {
+          return BlocBuilder<AuthBloc, AuthState>(
+            builder: (context, authState) {
+              String? userRole;
+              if (authState is AuthAuthenticated) {
+                userRole = authState.session.userRole.toLowerCase();
+              }
+      
+              final filteredItems = menuItems.where((item) {
+                if (item.permittedRoles == null || item.permittedRoles!.isEmpty) return true;
+                if (userRole == null) return false;
+                return item.permittedRoles!.map((r) => r.toLowerCase()).contains(userRole);
+              }).toList();
+      
+              return  SidebarAnimationWrapper(
+                isCollapsed: layoutState.isSidebarCollapsed,
+                builder: (context, visuallyCollapsed, currentWidth, animationController) {
+                  return Container(
+                    width: currentWidth,
+                    height: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).canvasColor,
+                      border: Border(
+                        right: BorderSide(color: themeColors.border, width: 1),
+                      ),
                     ),
-                  ),
-                  child: ClipRect(
-                    child: Column(
-                      children: [
-                        _buildHeader(context, visuallyCollapsed),
-                        const SizedBox(height: AppSpacing.md),
-                        Expanded(
-                          child: ListView.builder(
-                            itemCount: filteredItems.length,
-                            padding: EdgeInsets.zero,
-                            itemBuilder: (context, index) {
-                              final item = filteredItems[index];
-                              if (item.routePath == AppRoutes.profile ||
-                                  item.routePath == AppRoutes.settings ||
-                                  item.routePath == AppRoutes.notifications) {
-                                return const SizedBox.shrink();
-                              }
-                              final isActive = layoutState.activeRoute == item.routePath;
-                              return AppSidebarItem(
-                                item: item,
-                                isActive: isActive,
-                                isCollapsed: visuallyCollapsed,
-                                animationController: animationController, // ← passed down
-                                onTap: () {
-                                  context.read<LayoutBloc>().add(SetActiveRoute(item.routePath));
-                                  context.go(item.routePath);
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                        const Divider(height: 1),
-                        if (!visuallyCollapsed) ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          _buildBottomMenuItem(context, 'Profile', Icons.person_rounded, AppRoutes.profile, layoutState.activeRoute ?? '/'),
-                          _buildBottomMenuItem(context, 'Settings', Icons.settings_rounded, AppRoutes.settings, layoutState.activeRoute ?? '/'),
-                          _buildBottomMenuItem(context, 'Notifications', Icons.notifications_rounded, AppRoutes.notifications, layoutState.activeRoute ?? '/'),
-                          const SizedBox(height: AppSpacing.sm),
-                          const AppProfileSection(),
-                          const SizedBox(height: AppSpacing.sm),
-                           AppThemeSwitch(isCollapsed: visuallyCollapsed,),
-                          const SizedBox(height: AppSpacing.xs),
-                          const AppLogoutTile(),
-                          const SizedBox(height: AppSpacing.sm),
-                        ] else ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          _buildBottomCollapsedItem(context, Icons.person_rounded, AppRoutes.profile, layoutState.activeRoute ?? '/'),
-                          _buildBottomCollapsedItem(context, Icons.settings_rounded, AppRoutes.settings, layoutState.activeRoute ?? '/'),
-                          _buildBottomCollapsedItem(context, Icons.notifications_rounded, AppRoutes.notifications, layoutState.activeRoute ?? '/'),
-                          const SizedBox(height: AppSpacing.sm),
-                          const AppProfileSection(),
-                          const SizedBox(height: AppSpacing.sm),
-                           AppThemeSwitch(isCollapsed: visuallyCollapsed,),
-                          const SizedBox(height: AppSpacing.xs),
-                          const AppLogoutTile(),
-                          const SizedBox(height: AppSpacing.sm),
-                        ],
-                        if (!visuallyCollapsed)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                            child: InkWell(
-                              onTap: () {
-                                context.read<LayoutBloc>().add(SetActiveRoute(AppRoutes.billingCreate));
-                                context.go(AppRoutes.billingCreate);
+                    child: ClipRect(
+                      child: Column(
+                        children: [
+                          _buildHeader(context, visuallyCollapsed),
+                          const SizedBox(height: AppSpacing.md),
+                          Expanded(
+                            child: ListView.builder(
+                              itemCount: filteredItems.length,
+                              padding: EdgeInsets.zero,
+                              itemBuilder: (context, index) {
+                                final item = filteredItems[index];
+                                if (item.routePath == AppRoutes.profile ||
+                                    item.routePath == AppRoutes.settings ||
+                                    item.routePath == AppRoutes.notifications) {
+                                  return const SizedBox.shrink();
+                                }
+                                final isActive = layoutState.activeRoute == item.routePath;
+                                return AppSidebarItem(
+                                  item: item,
+                                  isActive: isActive,
+                                  isCollapsed: visuallyCollapsed,
+                                  animationController: animationController, // ← passed down
+                                  onTap: () {
+                                    context.read<LayoutBloc>().add(SetActiveRoute(item.routePath));
+                                    context.go(item.routePath);
+                                  },
+                                );
                               },
-                              borderRadius: BorderRadius.circular(8),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF4F46E5),
-                                  borderRadius: BorderRadius.circular(8),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF4F46E5).withValues(alpha: 0.3),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: const Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.add, color: Colors.white, size: 18),
-                                    SizedBox(width: 8),
-                                    Text('Create New',
-                                      style: TextStyle(
-                                        fontFamily: 'Inter',
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                            ),
+                          ),
+                          const Divider(height: 1),
+                          if (!visuallyCollapsed) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            _buildBottomMenuItem(context, 'Profile', Icons.person_rounded, AppRoutes.profile, layoutState.activeRoute ?? '/'),
+                            _buildBottomMenuItem(context, 'Settings', Icons.settings_rounded, AppRoutes.settings, layoutState.activeRoute ?? '/'),
+                            _buildBottomMenuItem(context, 'Notifications', Icons.notifications_rounded, AppRoutes.notifications, layoutState.activeRoute ?? '/'),
+                            const SizedBox(height: AppSpacing.sm),
+                            const AppProfileSection(),
+                            const SizedBox(height: AppSpacing.sm),
+                             AppThemeSwitch(isCollapsed: visuallyCollapsed,),
+                            const SizedBox(height: AppSpacing.xs),
+                            const AppLogoutTile(),
+                            const SizedBox(height: AppSpacing.sm),
+                          ] else ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            _buildBottomCollapsedItem(context, Icons.person_rounded, AppRoutes.profile, layoutState.activeRoute ?? '/'),
+                            _buildBottomCollapsedItem(context, Icons.settings_rounded, AppRoutes.settings, layoutState.activeRoute ?? '/'),
+                            _buildBottomCollapsedItem(context, Icons.notifications_rounded, AppRoutes.notifications, layoutState.activeRoute ?? '/'),
+                            const SizedBox(height: AppSpacing.sm),
+                            const AppProfileSection(),
+                            const SizedBox(height: AppSpacing.sm),
+                             AppThemeSwitch(isCollapsed: visuallyCollapsed,),
+                            const SizedBox(height: AppSpacing.xs),
+                            const AppLogoutTile(),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                          if (!visuallyCollapsed)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                              child:    AppAnimatedButton(
+                                onTap: () {
+                                  context.read<LayoutBloc>().add(SetActiveRoute(AppRoutes.billingCreate));
+                                  context.go(AppRoutes.billingCreate);
+                                },
+                                side: BorderSide(color: themeColors.border),
+                                icon: Icons.person_add_rounded,
+                                text: 'Create New',
+                              ),
+                            )
+                          else
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: IconButton(
+                                icon: const Icon(Icons.add_circle, color: Color(0xFF4F46E5), size: 36),
+                                onPressed: () {
+                                  context.read<LayoutBloc>().add(SetActiveRoute(AppRoutes.billingCreate));
+                                  context.go(AppRoutes.billingCreate);
+                                },
                               ),
                             ),
-                          )
-                        else
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: IconButton(
-                              icon: const Icon(Icons.add_circle, color: Color(0xFF4F46E5), size: 36),
-                              onPressed: () {
-                                context.read<LayoutBloc>().add(SetActiveRoute(AppRoutes.billingCreate));
-                                context.go(AppRoutes.billingCreate);
-                              },
-                            ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            );
-          },
-        );
-      },
+                  );
+                },
+              );
+            },
+          );
+        },
+      ),
     );
   }
 

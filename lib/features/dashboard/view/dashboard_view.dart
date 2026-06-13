@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
@@ -11,135 +12,136 @@ import 'package:hisab_kitab/features/dashboard/bloc/dashboard_state.dart';
 import 'package:go_router/go_router.dart';
 
 class DashboardView extends StatelessWidget {
-  const DashboardView({super.key});
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+   DashboardView({super.key});
 
   @override
   Widget build(BuildContext context) {
     final themeColors = context.appColors;
 
-    return BlocProvider(
-      create: (_) => DashboardBloc(),
-      child: BlocBuilder<DashboardBloc, DashboardState>(
-        builder: (context, state) {
-          return SingleChildScrollView(
-            padding: AppPadding.page(context),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // --- Dashboard Overview Header Row ---
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Dashboard Overview',
-                          style: AppTextStyles.pageTitle.copyWith(
-                            color: themeColors.textPrimary,
+    return AppScaffold(
+      appBar: AppBar(
+      ),
+scaffoldKey: _scaffoldKey,
+      body: BlocProvider(
+        create: (_) => DashboardBloc(),
+        child: BlocBuilder<DashboardBloc, DashboardState>(
+          builder: (context, state) {
+            return SingleChildScrollView(
+              padding: AppPadding.page(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // --- Dashboard Overview Header Row ---
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Dashboard Overview',
+                            style: AppTextStyles.pageTitle.copyWith(
+                              color: themeColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          const Text(
+                            'Monitoring industrial operations for Oct 24, 2023',
+                            style: AppTextStyles.bodySmall,
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          AppAnimatedButton(
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Pasted from divriots successfully.')),
+                              );
+                            },
+                            side: BorderSide(color: themeColors.border),
+                            icon: Icons.paste_rounded,
+                            text: 'Paste from divriots',
+                            isPrimaryButton: false,
+                          ),
+                          const SizedBox(width: 8),
+                          AppAnimatedButton(
+                            onTap: () => _go(context, AppRoutes.workers),
+                            icon: Icons.person_add_rounded,
+                            text: 'Add Worker',
+                          ),
+                          const SizedBox(width: 8),
+                          AppAnimatedButton(
+                            onTap: () => _go(context, AppRoutes.billingCreate),
+                            icon: Icons.add_box_rounded,
+                            text: 'Add Invoice',
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+      
+                  const SizedBox(height: AppSpacing.lg),
+      
+                  // --- 6 Stats/KPI Cards Grid ---
+                  _buildKpis(context),
+      
+                  const SizedBox(height: AppSpacing.xl),
+      
+                  // --- Graph and Payment Activity Row ---
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Left: Weekly Progress Graph
+                      Expanded(
+                        flex: 2,
+                        child: _buildWeeklyProgress(context, state.activeTab),
+                      ),
+                      const SizedBox(width: AppSpacing.lg),
+                      // Right: Payment Activity Timeline
+                      Expanded(
+                        flex: 1,
+                        child: _buildPaymentActivity(context),
+                      ),
+                    ],
+                  ),
+      
+                  const SizedBox(height: AppSpacing.xl),
+      
+                  // --- Section: Recent Orders ---
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Recent Orders',
+                        style: AppTextStyles.sectionTitle.copyWith(
+                          color: themeColors.textPrimary,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => _go(context, AppRoutes.orders),
+                        child: const Text(
+                          'View All',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        const Text(
-                          'Monitoring industrial operations for Oct 24, 2023',
-                          style: AppTextStyles.bodySmall,
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        AppAnimatedButton(
-                          onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Pasted from divriots successfully.')),
-                            );
-                          },
-                          backgroundColor: themeColors.mutedSurface,
-                          foregroundColor: themeColors.textPrimary,
-                          side: BorderSide(color: themeColors.border),
-                          icon: const Icon(Icons.paste_rounded, size: 16),
-                          child: const Text('Paste from divriots'),
-                        ),
-                        const SizedBox(width: 8),
-                        AppAnimatedButton(
-                          onTap: () => _go(context, AppRoutes.workers),
-                          backgroundColor: themeColors.mutedSurface,
-                          foregroundColor: themeColors.textPrimary,
-                          side: BorderSide(color: themeColors.border),
-                          icon: const Icon(Icons.person_add_rounded, size: 16),
-                          child: const Text('Add Worker'),
-                        ),
-                        const SizedBox(width: 8),
-                        AppAnimatedButton(
-                          onTap: () => _go(context, AppRoutes.billingCreate),
-                          backgroundColor: themeColors.primaryAction,
-                          foregroundColor: themeColors.onPrimaryAction,
-                          icon: const Icon(Icons.add_box_rounded, size: 16),
-                          child: const Text('Add Invoice'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: AppSpacing.lg),
-
-                // --- 6 Stats/KPI Cards Grid ---
-                _buildKpis(context),
-
-                const SizedBox(height: AppSpacing.xl),
-
-                // --- Graph and Payment Activity Row ---
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Left: Weekly Progress Graph
-                    Expanded(
-                      flex: 2,
-                      child: _buildWeeklyProgress(context, state.activeTab),
-                    ),
-                    const SizedBox(width: AppSpacing.lg),
-                    // Right: Payment Activity Timeline
-                    Expanded(
-                      flex: 1,
-                      child: _buildPaymentActivity(context),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: AppSpacing.xl),
-
-                // --- Section: Recent Orders ---
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Recent Orders',
-                      style: AppTextStyles.sectionTitle.copyWith(
-                        color: themeColors.textPrimary,
                       ),
-                    ),
-                    TextButton(
-                      onPressed: () => _go(context, AppRoutes.orders),
-                      child: const Text(
-                        'View All',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: AppSpacing.sm),
-
-                // --- Orders Table ---
-                _buildOrdersTable(context),
-              ],
-            ),
-          );
-        },
+                    ],
+                  ),
+      
+                  const SizedBox(height: AppSpacing.sm),
+      
+                  // --- Orders Table ---
+                  _buildOrdersTable(context),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -513,10 +515,7 @@ class DashboardView extends StatelessWidget {
           AppAnimatedButton(
             onTap: () => _go(context, AppRoutes.payments),
             isFullWidth: true,
-            backgroundColor: themeColors.mutedSurface,
-            foregroundColor: themeColors.textPrimary,
-            side: BorderSide(color: themeColors.border),
-            child: const Text('View Transaction History'),
+            text:'View Transaction History',
           ),
         ],
       ),

@@ -3,30 +3,30 @@ import 'package:hisab_kitab/theme/theme.dart';
 
 class AppAnimatedButton extends StatefulWidget {
   final VoidCallback onTap;
-  final Widget child;
-  final Widget? icon;
-  final Color? backgroundColor;
-  final Color? foregroundColor;
+  final String text;
+  final IconData? icon;
+  final bool isPrimaryButton;
   final double? width;
   final double? height;
   final double borderRadius;
   final BorderSide? side;
   final bool isFullWidth;
   final EdgeInsets? padding;
+  final double iconSize;
 
   const AppAnimatedButton({
     super.key,
     required this.onTap,
-    required this.child,
+    required this.text,
     this.icon,
-    this.backgroundColor,
-    this.foregroundColor,
     this.width,
     this.height = 42,
     this.borderRadius = 8,
     this.side,
     this.isFullWidth = false,
     this.padding,
+    this.isPrimaryButton = true,
+    this.iconSize = 16,
   });
 
   @override
@@ -38,7 +38,8 @@ class _AppAnimatedButtonState extends State<AppAnimatedButton>
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   bool _isHovered = false;
-
+  Color defaultBgColor =  AppColors.primary;
+  Color defaultFgColor =  Colors.white;
   @override
   void initState() {
     super.initState();
@@ -60,8 +61,14 @@ class _AppAnimatedButtonState extends State<AppAnimatedButton>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final defaultBgColor = widget.backgroundColor ?? AppColors.primary;
-    final defaultFgColor = widget.foregroundColor ?? Colors.white;
+    final themeColors = context.appColors;
+    if(widget.isPrimaryButton){
+ defaultBgColor = themeColors.primaryAction;
+ defaultFgColor = themeColors.onPrimaryAction;
+    } else {
+      defaultBgColor = themeColors.mutedSurface;
+      defaultFgColor = themeColors.textPrimary;
+    }
 
     Widget buttonContent = Row(
       mainAxisSize: MainAxisSize.min,
@@ -69,10 +76,10 @@ class _AppAnimatedButtonState extends State<AppAnimatedButton>
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (widget.icon != null) ...[
-          widget.icon!,
+          Icon( widget.icon , size: widget.iconSize,),
           const SizedBox(width: AppSpacing.sm),
         ],
-        widget.child,
+        Text(widget.text),
       ],
     );
 
@@ -100,9 +107,7 @@ class _AppAnimatedButtonState extends State<AppAnimatedButton>
                   ? defaultBgColor.withValues(alpha: 0.85)
                   : defaultBgColor,
               borderRadius: BorderRadius.circular(widget.borderRadius),
-              border: widget.side != null
-                  ? Border.fromBorderSide(widget.side!)
-                  : null,
+              border: Border.fromBorderSide(BorderSide(color: AppColors.border)),
               boxShadow: _isHovered
                   ? [
                       BoxShadow(

@@ -120,10 +120,8 @@ print('This is the workers UI');
                       const SnackBar(content: Text('Opening Add Worker form...')),
                     );
                   },
-                  backgroundColor: const Color(0xFF4F46E5),
-                  foregroundColor: Colors.white,
-                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 16),
-                  child: const Text('Add Worker'),
+                  icon:Icons.person_add_alt_1_rounded,
+                  text:'Add Worker'
                 ),
               ],
             ),
@@ -406,11 +404,9 @@ print('This is the workers UI');
                       children: [
                         AppAnimatedButton(
                           onTap: () {},
-                          backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-                          foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
-                          side: BorderSide(color: isDark ? Colors.white24 : AppColors.border),
-                          icon: const Icon(Icons.chevron_left_rounded, size: 16),
-                          child: const Text('Previous'),
+                        isPrimaryButton: false,
+                          icon: Icons.chevron_left_rounded,
+                          text: 'Previous',
                         ),
                         Row(
                           children: [
@@ -426,17 +422,9 @@ print('This is the workers UI');
                         ),
                         AppAnimatedButton(
                           onTap: () {},
-                          backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-                          foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
                           side: BorderSide(color: isDark ? Colors.white24 : AppColors.border),
-                          icon: const Row(
-                            children: [
-                              Text('Next'),
-                              SizedBox(width: 4),
-                              Icon(Icons.chevron_right_rounded, size: 16),
-                            ],
-                          ),
-                          child: const SizedBox.shrink(),
+                          icon: Icons.chevron_right_rounded,
+                          text: 'Next',
                         ),
                       ],
                     ),

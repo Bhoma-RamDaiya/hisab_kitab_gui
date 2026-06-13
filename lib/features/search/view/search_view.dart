@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
-import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 
 class SearchView extends StatefulWidget {
@@ -31,7 +30,7 @@ class _SearchViewState extends State<SearchView> {
               child: Row(
                 children: [
                   const Text('Search', style: TextStyle(color: Colors.grey, fontSize: 13)),
-                  Icon(Icons.chevron_right, size: 14, color: Colors.grey.withOpacity(0.5)),
+                  Icon(Icons.chevron_right, size: 14, color: Colors.grey.withValues(alpha: 0.5)),
                   const Text(
                     'Find Anything',
                     style: TextStyle(color: Color(0xFF4F46E5), fontSize: 13, fontWeight: FontWeight.bold),
@@ -294,9 +293,7 @@ class _SearchViewState extends State<SearchView> {
               Expanded(
                 child: AppAnimatedButton(
                   onTap: () {},
-                  backgroundColor: const Color(0xFFEEF2FF),
-                  foregroundColor: const Color(0xFF4F46E5),
-                  child: const Text('View Profile', style: TextStyle(fontSize: 12)),
+                  text: 'View Profile',
                 ),
               ),
               const SizedBox(width: 8),
@@ -431,11 +428,9 @@ class _SearchViewState extends State<SearchView> {
               const SizedBox(height: 6),
               AppAnimatedButton(
                 onTap: () {},
-                backgroundColor: const Color(0xFF4F46E5),
-                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 height: 32,
-                child: const Text('Manage', style: TextStyle(fontSize: 11)),
+                text: 'Manage',
               ),
             ],
           ),

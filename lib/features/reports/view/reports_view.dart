@@ -1,8 +1,6 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
-import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 
 class ReportsView extends StatefulWidget {
@@ -83,10 +81,8 @@ class _ReportsViewState extends State<ReportsView> {
                 ),
                 AppAnimatedButton(
                   onTap: () {},
-                  backgroundColor: const Color(0xFF4F46E5),
-                  foregroundColor: Colors.white,
-                  icon: const Icon(Icons.download_rounded, size: 16),
-                  child: const Text('Export PDF Report'),
+                  icon: Icons.download_rounded,
+                  text: 'Export PDF Report',
                 ),
               ],
             ),

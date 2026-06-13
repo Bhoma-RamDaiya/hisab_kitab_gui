@@ -138,11 +138,9 @@ class _ProfileViewState extends State<ProfileView> {
                 top: 16,
                 child: AppAnimatedButton(
                   onTap: () {},
-                  backgroundColor: Colors.white.withOpacity(0.9),
-                  foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  icon: const Icon(Icons.camera_alt_outlined, size: 14),
-                  child: const Text('Update Cover', style: TextStyle(fontSize: 12)),
+                  icon: Icons.camera_alt_outlined,
+                  text: 'Update Cover',
                 ),
               ),
               // Overlapping Avatar
@@ -193,11 +191,8 @@ class _ProfileViewState extends State<ProfileView> {
                   children: [
                     AppAnimatedButton(
                       onTap: () {},
-                      backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-                      foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
-                      side: BorderSide(color: isDark ? Colors.white24 : AppColors.border),
-                      icon: const Icon(Icons.edit_outlined, size: 16),
-                      child: const Text('Edit Profile'),
+                      icon: Icons.edit_outlined,
+                      text: 'Edit Profile',
                     ),
                     const SizedBox(width: 8),
                     AppAnimatedButton(
@@ -206,10 +201,8 @@ class _ProfileViewState extends State<ProfileView> {
                           const SnackBar(content: Text('Changes saved successfully!')),
                         );
                       },
-                      backgroundColor: const Color(0xFF4F46E5),
-                      foregroundColor: Colors.white,
-                      icon: const Icon(Icons.check_rounded, size: 16),
-                      child: const Text('Save Changes'),
+                      icon: Icons.check_rounded,
+                      text: 'Save Changes'
                     ),
                   ],
                 ),

@@ -205,10 +205,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                   ),
                   AppAnimatedButton(
                     onTap: () {},
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF4F46E5),
-                    side: const BorderSide(color: Color(0xFF4F46E5)),
-                    child: const Text('Manage Settings'),
+                    text:'Manage Settings',
                   ),
                 ],
               ),

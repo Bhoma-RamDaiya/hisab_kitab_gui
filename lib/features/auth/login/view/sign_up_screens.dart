@@ -28,11 +28,12 @@ class _SignupScreenState extends State<SignupScreen> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   final dobController = TextEditingController();
-  bool _obscurePassword = true;
-  bool _obscureConfirm = true;
 
   @override
   Widget build(BuildContext context) {
+    final router = GoRouter.of(context);
+
+    print('location = ${router.routeInformationProvider.value.uri}');
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
       body: BlocListener<LoginBloc, LoginState>(
@@ -266,7 +267,10 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-
+                    Text(
+                      GoRouterState.of(context).matchedLocation,
+                    ),
+                    const SizedBox(height: 20),
                     Center(
                       child: RichText(
                         text: TextSpan(
@@ -274,7 +278,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           children: [
                             const TextSpan(text: 'Already have an account? '),
                             WidgetSpan(
-                              child: GestureDetector(
+                              child: InkWell(
                                 onTap: () {
                                   context.pop();
                                 },

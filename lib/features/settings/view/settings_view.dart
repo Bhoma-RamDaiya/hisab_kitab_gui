@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
-import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_bloc.dart';
@@ -116,9 +115,7 @@ class _SettingsViewState extends State<SettingsView> {
                                 const SnackBar(content: Text('Settings saved successfully!')),
                               );
                             },
-                            backgroundColor: const Color(0xFF4F46E5),
-                            foregroundColor: Colors.white,
-                            child: const Text('Save Changes'),
+                            text: 'Save Changes',
                           ),
                         ],
                       ),

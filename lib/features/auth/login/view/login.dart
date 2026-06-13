@@ -204,8 +204,11 @@ class LoginScreen extends StatelessWidget {
                       children: [
                         const TextSpan(text: "Don't have an account? "),
                         WidgetSpan(
-                          child: GestureDetector(
+                          child: InkWell(
                             onTap: () {
+                              print(
+                                'Before push => ${GoRouterState.of(context).matchedLocation}',
+                              );
                               context.push(AppRoutes.signup);
                             },
                             child: Text(

@@ -153,13 +153,11 @@ class _PaymentsViewState extends State<PaymentsView> {
                 ),
                 Row(
                   children: [
-                    AppAnimatedButton(
+                     AppAnimatedButton(
                       onTap: () {},
-                      backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-                      foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
                       side: BorderSide(color: isDark ? Colors.white24 : AppColors.border),
-                      icon: const Icon(Icons.filter_alt_outlined, size: 16),
-                      child: const Text('Customer Filter'),
+                      icon: Icons.filter_alt_outlined,
+                      text: 'Customer Filter',
                     ),
                     const SizedBox(width: 8),
                     AppAnimatedButton(
@@ -168,10 +166,8 @@ class _PaymentsViewState extends State<PaymentsView> {
                           const SnackBar(content: Text('Opening Add Payment form...')),
                         );
                       },
-                      backgroundColor: const Color(0xFF4F46E5),
-                      foregroundColor: Colors.white,
-                      icon: const Icon(Icons.add, size: 16),
-                      child: const Text('Add Payment'),
+                      icon: Icons.add,
+                      text: 'Add Payment'
                     ),
                   ],
                 ),

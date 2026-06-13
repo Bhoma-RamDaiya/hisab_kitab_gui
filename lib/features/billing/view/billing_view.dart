@@ -65,20 +65,16 @@ class _BillingViewState extends State<BillingView> {
                   children: [
                     AppAnimatedButton(
                       onTap: () {},
-                      backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-                      foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
+                      isPrimaryButton: false,
                       side: BorderSide(color: isDark ? Colors.white24 : AppColors.border),
-                      icon: const Icon(Icons.print_outlined, size: 16),
-                      child: const Text('Print'),
+                      icon: Icons.print_outlined,
+                      text: 'Print',
                     ),
                     const SizedBox(width: 8),
                     AppAnimatedButton(
                       onTap: () {},
-                      backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-                      foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
-                      side: BorderSide(color: isDark ? Colors.white24 : AppColors.border),
-                      icon: const Icon(Icons.visibility_outlined, size: 16),
-                      child: const Text('Preview'),
+                      icon: Icons.visibility_outlined,
+                      text: 'Preview',
                     ),
                     const SizedBox(width: 8),
                     AppAnimatedButton(
@@ -87,10 +83,8 @@ class _BillingViewState extends State<BillingView> {
                           const SnackBar(content: Text('Invoice saved successfully!')),
                         );
                       },
-                      backgroundColor: const Color(0xFF4F46E5),
-                      foregroundColor: Colors.white,
-                      icon: const Icon(Icons.save_rounded, size: 16),
-                      child: const Text('Save Invoice'),
+                      icon:Icons.save_rounded,
+                      text: 'Save Invoice',
                     ),
                   ],
                 ),

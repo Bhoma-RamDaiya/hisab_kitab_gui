@@ -8,6 +8,8 @@ import 'package:hisab_kitab/core/layout/widgets/app_navigation_drawer.dart';
 import 'package:hisab_kitab/core/layout/widgets/app_end_drawer.dart';
 import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
 
+import 'bloc/app_drawer_bloc.dart';
+
 class AppScaffold extends StatelessWidget {
   final Widget child;
   final List<AppSidebarItemModel> menuItems;
@@ -159,6 +161,68 @@ class _AppScaffoldContentState extends State<_AppScaffoldContent> {
                 ),
         ),
       ),
+    );
+  }
+}
+class AppShell extends StatefulWidget {
+  final Widget child;
+  const AppShell({required this.child});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktop = DeviceType.isDesktop(context);
+
+    return BlocListener<LayoutBloc, LayoutState>(
+      listenWhen: (p, c) =>
+      p.endDrawerTriggerCount != c.endDrawerTriggerCount,
+      listener: (context, state) {
+        if (state.endDrawerContent != null) {
+          _scaffoldKey.currentState?.openEndDrawer();
+        }
+      },
+      child: isDesktop
+          ? _buildDesktop(context)
+          : _buildMobile(context),
+    );
+  }
+
+  Widget _buildDesktop(BuildContext context) {
+    return  SafeArea(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BlocBuilder<AppDrawerBloc, AppDrawerState>(
+            builder: (context, drawerState) {
+              return AppSidebar(menuItems: drawerState.menuItems);
+            },
+          ),
+          Expanded(child: widget.child),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobile(BuildContext context) {
+    // return  SafeArea(child: widget.child);
+    return Scaffold(
+      // key: _scaffoldKey,
+      // appBar: AppBar( leading: IconButton(onPressed: (){
+      //   _scaffoldKey.currentState?.openDrawer();
+      // }, icon: Icon(Icons.menu)),),
+      drawer:  BlocBuilder<AppDrawerBloc, AppDrawerState>(
+        builder: (context, drawerState) {
+          return AppSidebar(menuItems: drawerState.menuItems);
+        },
+      ),
+      body:
+      SafeArea(child: widget.child),
     );
   }
 }
