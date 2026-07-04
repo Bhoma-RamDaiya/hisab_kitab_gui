@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hisab_kitab/theme/theme.dart';
+import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
-import 'package:hisab_kitab/core/common_component/common_widget.dart';
+import 'package:hisab_kitab/theme/theme.dart';
 
 class TailorsView extends StatelessWidget {
   const TailorsView({super.key});
@@ -13,11 +13,41 @@ class TailorsView extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final tailors = [
-      _Tailor(name: 'Albert Flores', specialty: 'Suits & Coats', activeTasks: 5, efficiency: '98%', avatarInitials: 'AF'),
-      _Tailor(name: 'Eleanor Pena', specialty: 'Bridal Gowns', activeTasks: 3, efficiency: '95%', avatarInitials: 'EP'),
-      _Tailor(name: 'Kathryn Murphy', specialty: 'Shirts & Trousers', activeTasks: 7, efficiency: '91%', avatarInitials: 'KM'),
-      _Tailor(name: 'Guy Hawkins', specialty: 'Leather Alterations', activeTasks: 2, efficiency: '89%', avatarInitials: 'GH'),
-      _Tailor(name: 'Jane Cooper', specialty: 'Embroidery & Finishes', activeTasks: 4, efficiency: '97%', avatarInitials: 'JC'),
+      _Tailor(
+        name: 'Albert Flores',
+        specialty: 'Suits & Coats',
+        activeTasks: 5,
+        efficiency: '98%',
+        avatarInitials: 'AF',
+      ),
+      _Tailor(
+        name: 'Eleanor Pena',
+        specialty: 'Bridal Gowns',
+        activeTasks: 3,
+        efficiency: '95%',
+        avatarInitials: 'EP',
+      ),
+      _Tailor(
+        name: 'Kathryn Murphy',
+        specialty: 'Shirts & Trousers',
+        activeTasks: 7,
+        efficiency: '91%',
+        avatarInitials: 'KM',
+      ),
+      _Tailor(
+        name: 'Guy Hawkins',
+        specialty: 'Leather Alterations',
+        activeTasks: 2,
+        efficiency: '89%',
+        avatarInitials: 'GH',
+      ),
+      _Tailor(
+        name: 'Jane Cooper',
+        specialty: 'Embroidery & Finishes',
+        activeTasks: 4,
+        efficiency: '97%',
+        avatarInitials: 'JC',
+      ),
     ];
 
     return Scaffold(
@@ -50,8 +80,8 @@ class TailorsView extends StatelessWidget {
                 ElevatedButton.icon(
                   onPressed: () {
                     context.read<LayoutBloc>().add(
-                          ShowEndDrawer(_buildAddTailorDrawer(context)),
-                        );
+                      ShowEndDrawer(_buildAddTailorDrawer(context)),
+                    );
                   },
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('Add Tailor'),
@@ -66,11 +96,15 @@ class TailorsView extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: tailors.length,
-              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
+              separatorBuilder: (_, __) =>
+                  const SizedBox(height: AppSpacing.md),
               itemBuilder: (context, index) {
                 final tailor = tailors[index];
                 return AppCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
                   child: Row(
                     children: [
                       CircleAvatar(
@@ -93,17 +127,32 @@ class TailorsView extends StatelessWidget {
                             Text(
                               tailor.name,
                               style: AppTextStyles.tableCellPrimary.copyWith(
-                                color: isDark ? Colors.white : AppColors.textPrimary,
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(tailor.specialty, style: AppTextStyles.bodySmall),
+                            Text(
+                              tailor.specialty,
+                              style: AppTextStyles.bodySmall,
+                            ),
                           ],
                         ),
                       ),
-                      _buildMetric(context, 'Active Tasks', '${tailor.activeTasks} orders', AppColors.primary),
+                      _buildMetric(
+                        context,
+                        'Active Tasks',
+                        '${tailor.activeTasks} orders',
+                        AppColors.primary,
+                      ),
                       const SizedBox(width: AppSpacing.lg),
-                      _buildMetric(context, 'Efficiency', tailor.efficiency, AppColors.success),
+                      _buildMetric(
+                        context,
+                        'Efficiency',
+                        tailor.efficiency,
+                        AppColors.success,
+                      ),
                       const SizedBox(width: AppSpacing.md),
                       IconButton(
                         icon: const Icon(Icons.edit_rounded, size: 20),
@@ -120,7 +169,12 @@ class TailorsView extends StatelessWidget {
     );
   }
 
-  Widget _buildMetric(BuildContext context, String label, String value, Color color) {
+  Widget _buildMetric(
+    BuildContext context,
+    String label,
+    String value,
+    Color color,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
@@ -146,24 +200,38 @@ class TailorsView extends StatelessWidget {
         children: [
           const Text('Add New Tailor', style: AppTextStyles.sectionTitle),
           const SizedBox(height: AppSpacing.md),
-          const AppTextFieldFormWidget(
+          const LabelCustomWidget(
+            isMobileView: false,
             label: 'Full Name',
-            hint: 'e.g. John Doe',
+            widget: const AppTextFieldFormWidget(
+              hint: 'e.g. John Doe',
+            ),
           ),
+
           const SizedBox(height: AppSpacing.md),
           AppDropdownCustom<String>(
             label: 'Specialization Specialty',
-            items: const ['Suits & Coats', 'Bridal Gowns', 'Shirts & Trousers', 'Alterations', 'Embroidery'],
+            items: const [
+              'Suits & Coats',
+              'Bridal Gowns',
+              'Shirts & Trousers',
+              'Alterations',
+              'Embroidery',
+            ],
             itemLabel: (v) => v,
             onChanged: (val) {},
             hintText: 'Select specialty...',
           ),
           const SizedBox(height: AppSpacing.md),
-          const AppTextFieldFormWidget(
+          const LabelCustomWidget(
+            isMobileView: false,
             label: 'Target Daily Workload (Hours)',
-            hint: 'e.g. 8',
-            keyboardType: TextInputType.number,
+            widget: const AppTextFieldFormWidget(
+              hint: 'e.g. 8',
+              keyboardType: TextInputType.number,
+            ),
           ),
+
           const Spacer(),
           Row(
             children: [
@@ -179,7 +247,9 @@ class TailorsView extends StatelessWidget {
                   onPressed: () {
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('New tailor added successfully!')),
+                      const SnackBar(
+                        content: Text('New tailor added successfully!'),
+                      ),
                     );
                   },
                   child: const Text('Save Tailor'),

@@ -221,21 +221,13 @@ class AppSidebar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 32, height: 32,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF4F46E5),
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: const Icon(Icons.bolt, color: Colors.white, size: 20),
-                  ),
                   const SizedBox(width: AppSpacing.sm),
                   Flexible(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('WorkFlow Pro',
+                        Text('Hisab Kitab',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: 'Inter', fontSize: 15,
@@ -244,7 +236,7 @@ class AppSidebar extends StatelessWidget {
                             letterSpacing: -0.3,
                           ),
                         ),
-                        const Text('Industrial-Professional',
+                        const Text('Admin',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: 'Inter', fontSize: 10,
@@ -258,11 +250,20 @@ class AppSidebar extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.chevron_left_rounded),
-              onPressed: () => context.read<LayoutBloc>().add(ToggleSidebar()),
-              tooltip: 'Collapse',
+            Container(
+              width: 36, height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFF4F46E5),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child:  IconButton(
+                icon: const Icon(Icons.menu , color: AppColors.cardBg, size: 22,),
+
+                onPressed: () => context.read<LayoutBloc>().add(ToggleSidebar()),
+              ),
             ),
+
           ] else ...[
             InkWell(
               onTap: () => context.read<LayoutBloc>().add(ToggleSidebar()),
@@ -273,7 +274,7 @@ class AppSidebar extends StatelessWidget {
                   color: const Color(0xFF4F46E5),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.bolt, color: Colors.white, size: 22),
+                child: const Icon(Icons.menu, color: Colors.white, size: 22),
               ),
             ),
           ],

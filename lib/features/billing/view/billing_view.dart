@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:hisab_kitab/theme/theme.dart';
-import 'package:hisab_kitab/core/design/app_pading.dart';
-import 'package:hisab_kitab/core/common_component/common_widget.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
+import 'package:hisab_kitab/core/common_component/app_date_picker.dart';
+import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
+import 'package:hisab_kitab/core/common_component/common_widget.dart';
+import 'package:hisab_kitab/core/common_component/custom_app_dropdown.dart';
+import 'package:hisab_kitab/core/design/app_pading.dart';
+import 'package:hisab_kitab/features/billing/bloc/billing_bloc.dart';
+import 'package:hisab_kitab/features/billing/bloc/billing_event.dart';
+import 'package:hisab_kitab/features/billing/bloc/billing_state.dart';
+import 'package:hisab_kitab/features/billing/model/invoice_model.dart';
+import 'package:hisab_kitab/theme/theme.dart';
+import 'package:trina_grid/trina_grid.dart';
 
 class BillingView extends StatefulWidget {
   const BillingView({super.key});
@@ -13,169 +22,246 @@ class BillingView extends StatefulWidget {
 
 class _BillingViewState extends State<BillingView> {
   String _selectedMethod = 'BANK';
-  final List<_InvoiceLineItem> _items = [
-    _InvoiceLineItem(desc: 'Industrial Boiler Service', qty: 1, rate: 1250, tax: 18, disc: 0),
-    _InvoiceLineItem(desc: 'Standard Parts Alterations', qty: 2, rate: 45, tax: 18, disc: 5),
-  ];
 
-  double get subtotal => _items.fold(0, (sum, item) => sum + (item.qty * item.rate));
-  double get totalDiscount => _items.fold(0, (sum, item) {
-        final total = item.qty * item.rate;
-        return sum + (total * (item.disc / 100));
-      });
-  double get totalTax => _items.fold(0, (sum, item) {
-        final total = item.qty * item.rate;
-        final discVal = total * (item.disc / 100);
-        return sum + ((total - discVal) * (item.tax / 100));
-      });
-  double get grandTotal => subtotal - totalDiscount + totalTax;
+  TrinaGridStateManager? _gridStateManager;
+  late final List<TrinaColumn> _gridColumns;
+
+  @override
+  void initState() {
+    super.initState();
+    _gridColumns = _buildGridColumns();
+  }
+
+  List<TrinaColumn> _buildGridColumns() {
+    return [
+      TrinaColumn(
+        title: 'id',
+        field: 'id',
+        type: TrinaColumnType.text(),
+        enableEditingMode: false,
+        hide: true,
+        backgroundColor: Colors.blue,
+        enableColumnDrag: false,
+        frozen: TrinaColumnFrozen.end
+      ),
+      TrinaColumn(
+        title: 'DESCRIPTION',
+        field: 'desc',
+        type: TrinaColumnType.text(),
+        enableEditingMode: true,
+        width: 220,
+          backgroundColor: Colors.blue,
+          enableColumnDrag: false,
+          // frozen: TrinaColumnFrozen.end
+        enableDropToResize: false,
+        enableRowDrag: false,
+      ),
+      TrinaColumn(
+        title: 'QTY',
+        field: 'qty',
+        type: TrinaColumnType.number(),
+        enableEditingMode: true,
+        textAlign: TrinaColumnTextAlign.center,
+          backgroundColor: Colors.blue
+      ),
+      TrinaColumn(
+        title: 'RATE',
+        field: 'rate',
+        type: TrinaColumnType.number(),
+        enableEditingMode: true,
+        textAlign: TrinaColumnTextAlign.center,
+          backgroundColor: Colors.blue
+      ),
+      TrinaColumn(
+        title: '',
+        field: 'remove',
+        type: TrinaColumnType.text(),
+        enableEditingMode: false,
+        width: 50,
+        renderer: (ctx) {
+          return IconButton(
+            icon: const Icon(Icons.close, size: 16, color: Colors.grey),
+            onPressed: () {
+              final itemId = ctx.row.cells['id']!.value as int;
+              context.read<BillingBloc>().add(RemoveItem(itemId));
+            },
+          );
+        },
+          backgroundColor: Colors.blue
+      ),
+    ];
+  }
+
+  List<TrinaRow> _buildGridRows(List<InvoiceModel> items) {
+    return items.map((item) {
+      return TrinaRow(
+        cells: {
+          'id': TrinaCell(value: item.id),
+          'desc': TrinaCell(value: item.productName),
+          'qty': TrinaCell(value: item.qty),
+          'rate': TrinaCell(value: item.rate),
+          'remove': TrinaCell(value: ''),
+        },
+      );
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = context.theme;
+    final colors = context.appColors;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SingleChildScrollView(
-        padding: AppPadding.page(context),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // --- Custom Header Breadcrumbs ---
-            Row(
+    return AppScaffold(
+      appBar: AppBar(),
+      body: BlocConsumer<BillingBloc, BillingState>(
+        listenWhen: (previous, current) => previous.items != current.items,
+        listener: (context, state) {
+          final manager = _gridStateManager;
+          if (manager == null) return;
+          manager.removeAllRows(notify: false);
+          manager.appendRows(_buildGridRows(state.items));
+          manager.notifyListeners();
+        },
+        builder: (context, state) {
+          return SingleChildScrollView(
+            padding: AppPadding.page(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Billing', style: TextStyle(color: Colors.grey, fontSize: 13)),
-                Icon(Icons.chevron_right, size: 14, color: Colors.grey.withOpacity(0.5)),
-                const Text('Create New Bill', style: TextStyle(color: Colors.grey, fontSize: 13)),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            // --- Title Row ---
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Generate Invoice',
-                  style: AppTextStyles.pageTitle.copyWith(
-                    color: isDark ? Colors.white : AppColors.textPrimary,
-                  ),
-                ),
                 Row(
                   children: [
-                    AppAnimatedButton(
-                      onTap: () {},
-                      isPrimaryButton: false,
-                      side: BorderSide(color: isDark ? Colors.white24 : AppColors.border),
-                      icon: Icons.print_outlined,
-                      text: 'Print',
+                    const Text('Billing', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                    Icon(Icons.chevron_right, size: 14, color: Colors.grey.withValues(alpha: 0.5)),
+                    const Text('Create New Bill', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Generate Invoice',
+                      style: AppTextStyles.pageTitle.copyWith(color: colors.textPrimary),
                     ),
-                    const SizedBox(width: 8),
-                    AppAnimatedButton(
-                      onTap: () {},
-                      icon: Icons.visibility_outlined,
-                      text: 'Preview',
+                    Row(
+                      children: [
+                        AppAnimatedButton(
+                          onTap: () {},
+                          isPrimaryButton: false,
+                          side: BorderSide(color: colors.border),
+                          icon: Icons.print_outlined,
+                          text: 'Print',
+                        ),
+                        const SizedBox(width: 8),
+                        AppAnimatedButton(onTap: () {}, icon: Icons.visibility_outlined, text: 'Preview'),
+                        const SizedBox(width: 8),
+                        AppAnimatedButton(
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Invoice saved successfully!')),
+                            );
+                          },
+                          icon: Icons.save_rounded,
+                          text: 'Save Invoice',
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    AppAnimatedButton(
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Invoice saved successfully!')),
-                        );
-                      },
-                      icon:Icons.save_rounded,
-                      text: 'Save Invoice',
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: [
+                    Text('Select old Customer :', style: theme.textTheme.headlineSmall),
+                    const SizedBox(width: AppSpacing.lg),
+                    AppSearchDropdown(
+                      hintText: 'Select  Customer ',
+                      items: const [
+                        DropDownResponse(value: 1, text: 'Old Customer 1'),
+                        DropDownResponse(value: 2, text: 'Old Customer 2'),
+                        DropDownResponse(value: 3, text: 'Old Customer 3'),
+                        DropDownResponse(value: 4, text: 'Old Customer 4'),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: Column(children: [_buildInvoiceFormCard(context, colors, theme, state)]),
+                    ),
+                    const SizedBox(width: AppSpacing.lg),
+                    Expanded(
+                      flex: 1,
+                      child: Column(
+                        children: [
+                          _buildPaymentConfigCard(context, colors, state),
+                          const SizedBox(height: AppSpacing.lg),
+                          _buildChecklistCard(context, colors),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ],
             ),
-
-            const SizedBox(height: AppSpacing.lg),
-
-            // --- Layout Split ---
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Left Panel: Form
-                Expanded(
-                  flex: 2,
-                  child: Column(
-                    children: [
-                      _buildInvoiceFormCard(context, isDark),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.lg),
-                // Right Panel: Config
-                Expanded(
-                  flex: 1,
-                  child: Column(
-                    children: [
-                      _buildPaymentConfigCard(context, isDark),
-                      const SizedBox(height: AppSpacing.lg),
-                      _buildChecklistCard(context, isDark),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildInvoiceFormCard(BuildContext context, bool isDark) {
+  Widget _buildInvoiceFormCard(
+      BuildContext context,
+      AppThemeColors colors,
+      ThemeData theme,
+      BillingState state,
+      ) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
+        color: colors.cardSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Logo header
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(color: const Color(0xFF4F46E5), borderRadius: BorderRadius.circular(8)),
-                    child: const Icon(Icons.bolt, color: Colors.white, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('WorkFlow Pro Systems', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                      Text('Industrial Solutions & Logistics', style: TextStyle(color: Colors.grey, fontSize: 11)),
-                    ],
-                  ),
-                ],
+              Expanded(
+                child: LabelCustomWidget(
+                  isMobileView: true,
+                  label: 'Billing Person name',
+                  widget: AppTextFieldFormWidget(),
+                ),
               ),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text('INVOICE NUMBER', style: TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.bold)),
-                  Text(
-                    'INV-2024-0842',
-                    style: TextStyle(color: Color(0xFF4F46E5), fontWeight: FontWeight.bold, fontSize: 14),
+              AppSpacing.md.width,
+              Expanded(
+                child: LabelCustomWidget(
+                  isMobileView: true,
+                  label: 'Billing Date',
+                  widget: SizedBox(
+                    width: 350,
+                    child: AppDatePicker(
+                      onPressed: () async {
+                        final pickedDate = await AppDatePickerHelper.pickDate(context);
+                        if (pickedDate != null) {
+                          context.read<BillingBloc>().add(BillingDateChanged(pickedDate));
+                        }
+                      },
+                      text: state.billingDate == null
+                          ? 'select Date'
+                          : '${state.billingDate!.day}-${state.billingDate!.month}-${state.billingDate!.year}',
+                    ),
                   ),
-                ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 24),
-          const Divider(),
-          const SizedBox(height: 24),
-
-          // Customer and Worker selector
+          AppSpacing.md.height,
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -183,183 +269,69 @@ class _BillingViewState extends State<BillingView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('CUSTOMER DETAILS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.grey)),
-                    const SizedBox(height: 8),
-                    AppDropdownCustom<String>(
-                      items: const ['Select Customer', 'Apex Industrial', 'Summit Logistics', 'Global Steel Co.'],
-                      itemLabel: (v) => v,
-                      selectedItem: 'Select Customer',
-                      onChanged: (val) {},
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      height: 80,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.withOpacity(0.3), style: BorderStyle.none), // dashed represented by light outline
-                        borderRadius: BorderRadius.circular(8),
-                        color: isDark ? Colors.white.withOpacity(0.02) : const Color(0xFFF9FAFB),
-                      ),
-                      padding: const EdgeInsets.all(12),
-                      child: const Center(
-                        child: Text(
-                          'Select a customer to load billing address\nand tax information.',
-                          style: TextStyle(color: Colors.grey, fontSize: 11),
-                          textAlign: TextAlign.center,
-                        ),
+                    LabelCustomWidget(
+                      isMobileView: true,
+                      label: 'Select product',
+                      widget: AppSearchDropdown(
+                        hintText: 'Select Customer',
+                        selectedItem: state.selectedProduct,
+                        items: const [
+                          DropDownResponse(text: 'Item 1', value: 4),
+                          DropDownResponse(text: 'Item 2', value: 1),
+                          DropDownResponse(text: 'Item 3', value: 2),
+                          DropDownResponse(text: 'Item 4', value: 3),
+                        ],
+                        onChanged: (product) =>
+                            context.read<BillingBloc>().add(SelectedProductChanged(product)),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 24),
+              AppSpacing.md.width,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('ASSIGNED WORKER', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.grey)),
-                    const SizedBox(height: 8),
-                    AppDropdownCustom<String>(
-                      items: const ['Select Worker', 'Alex Rivera', 'Sarah Jenkins', 'Marcus Rivera'],
-                      itemLabel: (v) => v,
-                      selectedItem: 'Select Worker',
-                      onChanged: (val) {},
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        const CircleAvatar(
-                          radius: 16,
-                          backgroundImage: NetworkImage('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150'),
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Technician Profile Assigned',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                color: isDark ? Colors.white : AppColors.textPrimary,
-                              ),
-                            ),
-                            const Text('Active status verified', style: TextStyle(color: Colors.grey, fontSize: 10)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          const Divider(),
-          const SizedBox(height: 24),
-
-          // Line Items Table
-          const Text('LINE ITEMS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.grey)),
-          const SizedBox(height: 12),
-          Table(
-            columnWidths: const {
-              0: FlexColumnWidth(3),
-              1: FlexColumnWidth(1),
-              2: FlexColumnWidth(1.2),
-              3: FlexColumnWidth(1),
-              4: FlexColumnWidth(1),
-              5: FlexColumnWidth(1.5),
-            },
-            children: [
-              // Header
-              TableRow(
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1F2D3D) : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                children: const [
-                  Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Text('DESCRIPTION', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.grey)),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Text('QTY', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.grey)),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Text('RATE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.grey)),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Text('TAX %', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.grey)),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Text('DISC %', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.grey)),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Text('TOTAL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.grey), textAlign: TextAlign.right),
-                  ),
-                ],
-              ),
-              // Data rows
-              ..._items.map((item) {
-                final totalVal = (item.qty * item.rate) * (1 - item.disc / 100) * (1 + item.tax / 100);
-                return TableRow(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-                      child: Text(item.desc, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: _buildItemInput('${item.qty}'),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: _buildItemInput('${item.rate}'),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: _buildItemInput('${item.tax}'),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: _buildItemInput('${item.disc}'),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-                      child: Text(
-                        '\$${totalVal.toStringAsFixed(2)}',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                        textAlign: TextAlign.right,
+                    LabelCustomWidget(
+                      isMobileView: true,
+                      label: 'Qty',
+                      widget: AppTextFieldFormWidget(
+                        keyboardType: TextInputType.number,
+                        onChanged: (val) => context.read<BillingBloc>().add(FormQtyChanged(val)),
                       ),
                     ),
                   ],
-                );
-              }).toList(),
+                ),
+              ),
             ],
           ),
-
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () {
-                setState(() {
-                  _items.add(_InvoiceLineItem(desc: 'New Custom Service', qty: 1, rate: 100, tax: 18, disc: 0));
-                });
-              },
-              icon: const Icon(Icons.add, size: 16, color: Color(0xFF4F46E5)),
-              label: const Text('Add Line Item', style: TextStyle(color: Color(0xFF4F46E5), fontWeight: FontWeight.bold)),
-            ),
+          if (state.formError != null) ...[
+            const SizedBox(height: 8),
+            Text(state.formError!, style: const TextStyle(color: Colors.red, fontSize: 12)),
+          ],
+          AppSpacing.md.height,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              AppAnimatedButton(
+                onTap: () => context.read<BillingBloc>().add(const AddItemRequested()),
+                text: 'Add Item',
+              ),
+            ],
           ),
+          AppSpacing.md.height,
+          const Divider(),
+          const SizedBox(height: 24),
+          const Text(
+            'LINE ITEMS',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.grey),
+          ),
+          AppSpacing.md.height,
+          _buildLineItemsGrid(state),
           const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 24),
-
-          // Terms and breakdown
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -368,12 +340,15 @@ class _BillingViewState extends State<BillingView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('NOTES / TERMS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.grey)),
+                    const Text(
+                      'NOTES / TERMS',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.grey),
+                    ),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.withOpacity(0.3)),
+                        border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Text(
@@ -389,9 +364,13 @@ class _BillingViewState extends State<BillingView> {
                 flex: 1,
                 child: Column(
                   children: [
-                    _buildPricingRow('Subtotal', '\$${subtotal.toStringAsFixed(2)}'),
-                    _buildPricingRow('Tax Total (18%)', '\$${totalTax.toStringAsFixed(2)}'),
-                    _buildPricingRow('Discount', '-\$${totalDiscount.toStringAsFixed(2)}', valueColor: Colors.red),
+                    _buildPricingRow('Subtotal', '\$${state.subtotal.toStringAsFixed(2)}'),
+                    _buildPricingRow('Tax Total (18%)', '\$${state.totalTax.toStringAsFixed(2)}'),
+                    _buildPricingRow(
+                      'Discount',
+                      '-\$${state.totalDiscount.toStringAsFixed(2)}',
+                      valueColor: Colors.red,
+                    ),
                     const SizedBox(height: 12),
                     const Divider(),
                     const SizedBox(height: 12),
@@ -402,12 +381,19 @@ class _BillingViewState extends State<BillingView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('GRAND TOTAL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                            Text('USD CURRENCY', style: TextStyle(color: Colors.grey, fontSize: 9, fontWeight: FontWeight.bold)),
+                            Text(
+                              'USD CURRENCY',
+                              style: TextStyle(color: Colors.grey, fontSize: 9, fontWeight: FontWeight.bold),
+                            ),
                           ],
                         ),
                         Text(
-                          '\$${grandTotal.toStringAsFixed(2)}',
-                          style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF4F46E5), fontSize: 24),
+                          '\$${state.grandTotal.toStringAsFixed(2)}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF4F46E5),
+                            fontSize: 24,
+                          ),
                         ),
                       ],
                     ),
@@ -421,16 +407,52 @@ class _BillingViewState extends State<BillingView> {
     );
   }
 
-  Widget _buildItemInput(String val) {
-    return Container(
-      height: 32,
-      decoration: BoxDecoration(
-        color: Theme.of(context).brightness == Brightness.dark ? Colors.white10 : const Color(0xFFF9FAFB),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Colors.grey.withOpacity(0.3)),
-      ),
-      alignment: Alignment.center,
-      child: Text(val, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+  Widget _buildLineItemsGrid(BillingState state) {
+    return SizedBox(
+      height: state.items.length*50+50,
+      child:state.items.isNotEmpty? TrinaGrid(
+        configuration: TrinaGridConfiguration(
+          style: TrinaGridStyleConfig(
+            // Header row
+            filterHeaderColor: Colors.blue,
+            columnTextStyle: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 11,
+              color: AppColors.textSecondary, // adjust to your actual AppThemeColors field name
+            ),
+            // Grid body
+            // gridBackgroundColor: Colors.white,
+            borderColor: AppColors.border,
+            gridBorderColor: AppColors.border,
+
+            // Selected cell
+            activatedColor: const Color(0xFFEEF2FF),
+            activatedBorderColor: const Color(0xFF4F46E5),
+
+            // Row text
+            cellTextStyle: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textPrimary, // adjust to your actual field name
+            ),
+          ),
+        ),
+        columns: _gridColumns,
+        rows: _buildGridRows(state.items),
+        onLoaded: (event) {
+          _gridStateManager = event.stateManager;
+        },
+        onChanged: (event) {
+          final itemId = event.row.cells['id']!.value as int;
+          context.read<BillingBloc>().add(
+            UpdateItemField(
+              itemId: itemId,
+              field: event.column.field,
+              value: event.value.toString(),
+            ),
+          );
+        },
+      ):SizedBox.shrink(),
     );
   }
 
@@ -447,22 +469,23 @@ class _BillingViewState extends State<BillingView> {
     );
   }
 
-  Widget _buildPaymentConfigCard(BuildContext context, bool isDark) {
+  Widget _buildPaymentConfigCard(BuildContext context, AppThemeColors colors, BillingState state) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
+        color: colors.cardSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('Payment Configuration', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 16),
-
-          // Payment method tabs
-          const Text('PAYMENT METHOD', style: TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.bold)),
+          const Text(
+            'PAYMENT METHOD',
+            style: TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -473,16 +496,14 @@ class _BillingViewState extends State<BillingView> {
               _buildMethodTab('CASH', Icons.account_balance_wallet_rounded),
             ],
           ),
-
           const SizedBox(height: 16),
-          // Due date
           const Text('DUE DATE', style: TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white10 : const Color(0xFFF9FAFB),
-              border: Border.all(color: Colors.grey.withOpacity(0.3)),
+              color: AppColors.warning,
+              border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Row(
@@ -493,16 +514,17 @@ class _BillingViewState extends State<BillingView> {
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-          // Due Amount card
-          const Text('DUE AMOUNT', style: TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.bold)),
+          const Text(
+            'DUE AMOUNT',
+            style: TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.02) : const Color(0xFFF9FAFB),
-              border: Border.all(color: Colors.grey.withOpacity(0.2)),
+              color: const Color(0xFFF9FAFB),
+              border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Column(
@@ -512,13 +534,19 @@ class _BillingViewState extends State<BillingView> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '\$${grandTotal.toStringAsFixed(2)}',
+                      '\$${state.grandTotal.toStringAsFixed(2)}',
                       style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: const Color(0xFFFEE2E2), borderRadius: BorderRadius.circular(4)),
-                      child: const Text('UNPAID', style: TextStyle(color: Color(0xFFEF4444), fontSize: 8, fontWeight: FontWeight.bold)),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEE2E2),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        'UNPAID',
+                        style: TextStyle(color: Color(0xFFEF4444), fontSize: 8, fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
@@ -527,7 +555,7 @@ class _BillingViewState extends State<BillingView> {
                   value: 0,
                   minHeight: 6,
                   borderRadius: BorderRadius.circular(3),
-                  backgroundColor: Colors.grey.withOpacity(0.2),
+                  backgroundColor: Colors.grey.withValues(alpha: 0.2),
                 ),
                 const SizedBox(height: 6),
                 const Text('0% of invoice paid to date', style: TextStyle(color: Colors.grey, fontSize: 10)),
@@ -547,7 +575,10 @@ class _BillingViewState extends State<BillingView> {
         child: Container(
           height: 60,
           decoration: BoxDecoration(
-            border: Border.all(color: active ? const Color(0xFF4F46E5) : Colors.grey.withOpacity(0.3), width: active ? 2 : 1),
+            border: Border.all(
+              color: active ? const Color(0xFF4F46E5) : Colors.grey.withValues(alpha: 0.3),
+              width: active ? 2 : 1,
+            ),
             borderRadius: BorderRadius.circular(8),
             color: active ? const Color(0xFFEEF2FF) : Colors.transparent,
           ),
@@ -571,13 +602,10 @@ class _BillingViewState extends State<BillingView> {
     );
   }
 
-  Widget _buildChecklistCard(BuildContext context, bool isDark) {
+  Widget _buildChecklistCard(BuildContext context, AppThemeColors colors) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: const Color(0xFF4F46E5), // Indigo blue purple card background
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: const Color(0xFF4F46E5), borderRadius: BorderRadius.circular(12)),
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -585,7 +613,10 @@ class _BillingViewState extends State<BillingView> {
             children: [
               Icon(Icons.checklist_rounded, color: Colors.white, size: 20),
               SizedBox(width: 8),
-              Text('INVOICE CHECKLIST', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5)),
+              Text(
+                'INVOICE CHECKLIST',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5),
+              ),
             ],
           ),
           SizedBox(height: 16),
@@ -602,6 +633,7 @@ class _BillingViewState extends State<BillingView> {
 class _ChecklistItem extends StatelessWidget {
   final String text;
   final bool checked;
+
   const _ChecklistItem({required this.text, required this.checked});
 
   @override
@@ -612,7 +644,7 @@ class _ChecklistItem extends StatelessWidget {
         children: [
           Icon(
             checked ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-            color: checked ? Colors.white : Colors.white.withOpacity(0.4),
+            color: checked ? Colors.white : Colors.white.withValues(alpha: 0.4),
             size: 18,
           ),
           const SizedBox(width: 10),
@@ -620,7 +652,7 @@ class _ChecklistItem extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                color: checked ? Colors.white : Colors.white.withOpacity(0.7),
+                color: checked ? Colors.white : Colors.white.withValues(alpha: 0.7),
                 fontSize: 12,
                 fontWeight: checked ? FontWeight.bold : FontWeight.normal,
               ),
@@ -630,20 +662,4 @@ class _ChecklistItem extends StatelessWidget {
       ),
     );
   }
-}
-
-class _InvoiceLineItem {
-  final String desc;
-  final int qty;
-  final double rate;
-  final double tax;
-  final double disc;
-
-  _InvoiceLineItem({
-    required this.desc,
-    required this.qty,
-    required this.rate,
-    required this.tax,
-    required this.disc,
-  });
 }

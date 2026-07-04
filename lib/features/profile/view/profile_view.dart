@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
@@ -14,21 +15,21 @@ class ProfileView extends StatefulWidget {
 class _ProfileViewState extends State<ProfileView> {
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = context.theme;
+    final colors = context.appColors;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
+    return AppScaffold(
       body: SingleChildScrollView(
         padding: AppPadding.page(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // --- Custom Top Search Bar ---
-            _buildSearchTopBar(context, isDark),
+            _buildSearchTopBar(context,),
             const SizedBox(height: 24),
 
             // --- Cover Card Banner Section ---
-            _buildProfileBannerCard(context, isDark),
+            _buildProfileBannerCard(context ),
             const SizedBox(height: 24),
 
             // --- Form Panels Columns ---
@@ -37,12 +38,12 @@ class _ProfileViewState extends State<ProfileView> {
               children: [
                 // Left Panel: Account Details
                 Expanded(
-                  child: _buildAccountDetailsCard(context, isDark),
+                  child: _buildAccountDetailsCard(context),
                 ),
                 const SizedBox(width: 24),
                 // Right Panel: Professional Details
                 Expanded(
-                  child: _buildProfessionalDetailsCard(context, isDark),
+                  child: _buildProfessionalDetailsCard(context),
                 ),
               ],
             ),
@@ -72,48 +73,39 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  Widget _buildSearchTopBar(BuildContext context, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1F2D3D) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.search, color: Colors.grey),
-          SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search profiles or data...',
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
+  Widget _buildSearchTopBar(BuildContext context,) {
+
+    return const Row(
+      children: [
+        Icon(Icons.search, color: Colors.grey),
+        SizedBox(width: 8),
+        Expanded(
+          child: AppTextFieldFormWidget(
+            suffixIcon:  Icon(Icons.search,),
+            hint: 'Search profiles or data...',
           ),
-          Icon(Icons.notifications_none, color: Colors.grey),
-          SizedBox(width: 12),
-          Icon(Icons.help_outline, color: Colors.grey),
-          SizedBox(width: 12),
-          CircleAvatar(
-            radius: 14,
-            backgroundImage: NetworkImage('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'),
-          ),
-        ],
-      ),
+        ),
+        Icon(Icons.notifications_none, color: Colors.grey),
+        SizedBox(width: 12),
+        Icon(Icons.help_outline, color: Colors.grey),
+        SizedBox(width: 12),
+        CircleAvatar(
+          radius: 14,
+          backgroundImage: NetworkImage('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'),
+        ),
+      ],
     );
   }
 
-  Widget _buildProfileBannerCard(BuildContext context, bool isDark) {
+  Widget _buildProfileBannerCard(BuildContext context) {
+    final theme = context.theme;
+    final colors = context.appColors;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+        border: Border.all(color: colors.border),
+
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -175,15 +167,12 @@ class _ProfileViewState extends State<ProfileView> {
                   children: [
                     Text(
                       'Alexander Harrison',
-                      style: AppTextStyles.pageTitle.copyWith(
-                        color: isDark ? Colors.white : AppColors.textPrimary,
-                        fontSize: 22,
-                      ),
+                      style: theme.textTheme.titleLarge,
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                     Text(
                       'Senior Industrial Lead & Operations Manager',
-                      style: TextStyle(color: Colors.grey, fontSize: 13, fontWeight: FontWeight.w500),
+                      style: theme.textTheme.bodyLarge,
                     ),
                   ],
                 ),
@@ -214,73 +203,93 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  Widget _buildAccountDetailsCard(BuildContext context, bool isDark) {
+  Widget _buildAccountDetailsCard(BuildContext context, ) {
+    final theme = context.theme;
+    final colors = context.appColors;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
+        color:theme.cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+        border: Border.all(color: colors.borderThin),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(Icons.manage_accounts_rounded, color: Color(0xFF4F46E5), size: 20),
+            children:  [
+              Icon(Icons.manage_accounts_rounded, color: colors.iconMuted, size: 20),
               SizedBox(width: 8),
-              Text('Account Details', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              Text('Account Details', style:theme.textTheme.headlineMedium),
             ],
           ),
           const SizedBox(height: 20),
-          const AppTextFieldFormWidget(
+          const LabelCustomWidget(
+            isMobileView: false,
             label: 'Username',
-            hint: 'alex_harrison_pro',
-            backgroundColor: Colors.transparent,
+            widget:  AppTextFieldFormWidget(
+              hint: 'alex_harrison_pro',
+              backgroundColor: Colors.transparent,
+            ),
           ),
+
           const SizedBox(height: 16),
-          const AppTextFieldFormWidget(
+          const LabelCustomWidget(
+            isMobileView: false,
             label: 'Email Address',
-            hint: 'alexander.h@workflowpro.com',
-            prefixIcon: Icon(Icons.email_outlined, size: 18),
-            backgroundColor: Colors.transparent,
+            widget: const AppTextFieldFormWidget(
+              hint: 'alexander.h@workflowpro.com',
+              prefixIcon: Icon(Icons.email_outlined, size: 18),
+              backgroundColor: Colors.transparent,
+            ),
           ),
+
           const SizedBox(height: 16),
-          const AppTextFieldFormWidget(
+          const LabelCustomWidget(
+            isMobileView: true,
             label: 'Phone Number',
-            hint: '+1 (555) 012-4567',
-            prefixIcon: Icon(Icons.phone_outlined, size: 18),
-            backgroundColor: Colors.transparent,
+            widget: const AppTextFieldFormWidget(
+              hint: '+1 (555) 012-4567',
+              prefixIcon: Icon(Icons.phone_outlined, size: 18),
+              backgroundColor: Colors.transparent,
+            ),
           ),
+
           const SizedBox(height: 16),
-          const AppTextFieldFormWidget(
+          const LabelCustomWidget(
+            isMobileView: false,
             label: 'Mailing Address',
-            hint: '742 Industrial Avenue, Suite 400\nMetropolis, NY 10001',
-            prefixIcon: Icon(Icons.location_on_outlined, size: 18),
-            maxLines: 3,
-            backgroundColor: Colors.transparent,
+            widget: const AppTextFieldFormWidget(
+              hint: 'Mailing Address',
+              prefixIcon: Icon(Icons.location_on_outlined, size: 18),
+              maxLines: 3,
+              backgroundColor: Colors.transparent,
+            ),
           ),
+
         ],
       ),
     );
   }
 
-  Widget _buildProfessionalDetailsCard(BuildContext context, bool isDark) {
+  Widget _buildProfessionalDetailsCard(BuildContext context, ) {
+    final theme = context.theme;
+    final colors = context.appColors;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+        border: Border.all(color: theme.cardColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(Icons.business_center_rounded, color: Color(0xFF4F46E5), size: 20),
+            children:  [
+              Icon(Icons.business_center_rounded, color: AppColors.chartBlue, size: 20),
               SizedBox(width: 8),
-              Text('Professional Details', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              Text('Professional Details', style: theme.textTheme.headlineMedium),
             ],
           ),
           const SizedBox(height: 20),
@@ -292,25 +301,33 @@ class _ProfileViewState extends State<ProfileView> {
             onChanged: (val) {},
           ),
           const SizedBox(height: 16),
-          const AppTextFieldFormWidget(
-            label: 'Organization',
-            hint: 'WorkFlow Professional Services Group',
-            prefixIcon: Icon(Icons.domain_rounded, size: 18),
-            backgroundColor: Colors.transparent,
+          const LabelCustomWidget(
+            isMobileView: false,
+              label: 'Organization',
+            widget:    AppTextFieldFormWidget(
+              hint: 'WorkFlow Professional Services Group',
+              prefixIcon: Icon(Icons.domain_rounded, size: 18),
+              backgroundColor: Colors.transparent,
+            ),
           ),
+
           const SizedBox(height: 16),
-          const AppTextFieldFormWidget(
+          const LabelCustomWidget(
+            isMobileView: false,
             label: 'Joining Date',
-            hint: 'March 12, 2018',
-            prefixIcon: Icon(Icons.calendar_today_rounded, size: 18),
-            backgroundColor: Colors.transparent,
+            widget:  AppTextFieldFormWidget(
+              hint: 'Select Date',
+              prefixIcon: Icon(Icons.calendar_today_rounded, size: 18),
+              backgroundColor: Colors.transparent,
+            ),
           ),
+
           const SizedBox(height: 24),
           // Verified box
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.02) : const Color(0xFFEFF6FF),
+              color: theme.scaffoldBackgroundColor,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.2)),
             ),
@@ -323,13 +340,9 @@ class _ProfileViewState extends State<ProfileView> {
                   children: [
                     Text(
                       'Verified Professional Account',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: isDark ? Colors.white : AppColors.textPrimary,
-                      ),
+                      style: theme.textTheme.titleSmall
                     ),
-                    const Text('Authenticated on Jan 14, 2024', style: TextStyle(color: Colors.grey, fontSize: 11)),
+                     Text('Authenticated on Jan 14, 2024', style: theme.textTheme.titleSmall?.copyWith(color: colors.textPrimary)),
                   ],
                 ),
               ],

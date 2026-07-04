@@ -52,6 +52,7 @@ class AppColors {
   static const Color textOnDark     = Color(0xFFFFFFFF); // text on dark sidebar
 
   // --- Border / Divider ---
+  static const Color borderThin         = Color(0xFF818385) ;// table divider (Image 5)
   static const Color border         = Color(0xFFE5E7EB); // table divider (Image 5)
   static const Color borderLight    = Color(0xFFF3F4F6);
 
@@ -485,6 +486,7 @@ class AppTheme {
         hoverSurface: Color(0x05000000),
         activeSurface: AppColors.primaryLight,
         border: AppColors.border,
+        borderThin: AppColors.borderThin,
         subtleBorder: AppColors.borderLight,
         textPrimary: AppColors.textPrimary,
         textSecondary: AppColors.textSecondary,
@@ -772,6 +774,7 @@ class AppTheme {
         hoverSurface: Color(0x0AFFFFFF),
         activeSurface: Color(0x262563EB),
         border: Color(0x1FFFFFFF),
+        borderThin:  Color(0xFF818385),
         subtleBorder: Color(0x14FFFFFF),
         textPrimary: Colors.white,
         textSecondary: Color(0xB3FFFFFF),
@@ -868,6 +871,7 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   final Color hoverSurface;
   final Color activeSurface;
   final Color border;
+  final Color borderThin;
   final Color subtleBorder;
   final Color textPrimary;
   final Color textSecondary;
@@ -886,6 +890,7 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     required this.hoverSurface,
     required this.activeSurface,
     required this.border,
+    required this.borderThin,
     required this.subtleBorder,
     required this.textPrimary,
     required this.textSecondary,
@@ -906,6 +911,7 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     Color? hoverSurface,
     Color? activeSurface,
     Color? border,
+    Color? borderThin,
     Color? subtleBorder,
     Color? textPrimary,
     Color? textSecondary,
@@ -924,6 +930,7 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       hoverSurface: hoverSurface ?? this.hoverSurface,
       activeSurface: activeSurface ?? this.activeSurface,
       border: border ?? this.border,
+      borderThin: borderThin ?? this.borderThin,
       subtleBorder: subtleBorder ?? this.subtleBorder,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
@@ -947,6 +954,7 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       hoverSurface: Color.lerp(hoverSurface, other.hoverSurface, t)!,
       activeSurface: Color.lerp(activeSurface, other.activeSurface, t)!,
       border: Color.lerp(border, other.border, t)!,
+      borderThin: Color.lerp(borderThin, other.borderThin, t)!,
       subtleBorder: Color.lerp(subtleBorder, other.subtleBorder, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
@@ -958,4 +966,11 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       shadow: Color.lerp(shadow, other.shadow, t)!,
     );
   }
+}
+
+
+extension SpaceExtension on num {
+  SizedBox get width => SizedBox(width: toDouble());
+
+  SizedBox get height => SizedBox(height: toDouble());
 }

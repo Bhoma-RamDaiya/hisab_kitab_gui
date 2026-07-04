@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hisab_kitab/model/dropdownresponse.dart';
 import 'package:hisab_kitab/theme/theme.dart';
+
 class LeftPanel extends StatelessWidget {
   final String quote;
   final String subtext;
@@ -27,7 +28,8 @@ class LeftPanel extends StatelessWidget {
                   image: AssetImage('assets/image/login_image.png'),
                   fit: BoxFit.cover,
                   colorFilter: ColorFilter.mode(
-                    Color(0xAA1F2D3D), BlendMode.darken,
+                    Color(0xAA1F2D3D),
+                    BlendMode.darken,
                   ),
                 ),
                 gradient: LinearGradient(
@@ -41,7 +43,8 @@ class LeftPanel extends StatelessWidget {
 
           // ── Decorative geometry ──────────────────────────────
           Positioned(
-            top: -60, right: -60,
+            top: -60,
+            right: -60,
             child: Container(
               width: 240,
               height: 240,
@@ -55,7 +58,8 @@ class LeftPanel extends StatelessWidget {
             ),
           ),
           Positioned(
-            bottom: 120, left: -40,
+            bottom: 120,
+            left: -40,
             child: Container(
               width: 160,
               height: 160,
@@ -71,28 +75,30 @@ class LeftPanel extends StatelessWidget {
 
           // ── Brand logo ───────────────────────────────────────
           const Positioned(
-            top: 28, left: 32,
-            child: Row(children: [
-              CircleAvatar(
-                radius: 4,
-                backgroundColor: AppColors.primary,
-              ),
-              SizedBox(width: 8),
-              Text(
-                'AdminOne',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  letterSpacing: -0.3,
+            top: 28,
+            left: 32,
+            child: Row(
+              children: [
+                CircleAvatar(radius: 4, backgroundColor: AppColors.primary),
+                SizedBox(width: 8),
+                Text(
+                  'AdminOne',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    letterSpacing: -0.3,
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
 
           Positioned(
-            left: 32, right: 32, bottom: 44,
+            left: 32,
+            right: 32,
+            bottom: 44,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -119,10 +125,12 @@ class LeftPanel extends StatelessWidget {
                 const SizedBox(height: 20),
                 Row(
                   children: stats
-                      .map((s) => Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: StatPill(item: s),
-                  ))
+                      .map(
+                        (s) => Padding(
+                          padding: const EdgeInsets.only(right: 12),
+                          child: StatPill(item: s),
+                        ),
+                      )
                       .toList(),
                 ),
               ],
@@ -156,26 +164,29 @@ class StatPill extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(item.number,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              )),
+          Text(
+            item.number,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(item.label,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 11,
-                color: Color(0x80FFFFFF),
-              )),
+          Text(
+            item.label,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 11,
+              color: Color(0x80FFFFFF),
+            ),
+          ),
         ],
       ),
     );
   }
 }
-
 
 /// Reusable text input field
 class InputField extends StatelessWidget {
@@ -188,7 +199,7 @@ class InputField extends StatelessWidget {
   final TextInputType? keyboardType;
 
   const InputField({
-     this.label,
+    this.label,
     required this.hint,
     required this.controller,
     this.prefixIcon,
@@ -202,15 +213,16 @@ class InputField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-       label!=null? Text(label??'', style: AppTextStyles.sectionTitle):const SizedBox.shrink(),
+        label != null
+            ? Text(label ?? '', style: AppTextStyles.sectionTitle)
+            : const SizedBox.shrink(),
         const SizedBox(height: 5),
         TextFormField(
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
           style: AppTextStyles.body,
-          decoration:
-          InputDecoration(
+          decoration: InputDecoration(
             labelText: hint,
             labelStyle: AppTextStyles.bodySmall,
             fillColor: AppColors.cardBg,
@@ -220,17 +232,14 @@ class InputField extends StatelessWidget {
             suffixIcon: suffixIcon,
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(
-                  color: AppColors.error),
+              borderSide: BorderSide(color: AppColors.error),
             ),
-
           ),
         ),
       ],
     );
   }
 }
-
 
 /// Small colored badge / pill
 class AppBadge extends StatelessWidget {
@@ -252,12 +261,10 @@ class AppBadge extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(AppRadius.full),
       ),
-      child: Text(label,
-          style: AppTextStyles.badge.copyWith(color: textColor)),
+      child: Text(label, style: AppTextStyles.badge.copyWith(color: textColor)),
     );
   }
 }
-
 
 /// Social login button (Google, GitHub, etc.)
 class SocialButton extends StatelessWidget {
@@ -276,8 +283,10 @@ class SocialButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onTap,
       icon: Icon(icon, size: 16, color: AppColors.textSecondary),
-      label: Text(label,
-          style: AppTextStyles.body.copyWith(color: AppColors.textPrimary)),
+      label: Text(
+        label,
+        style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
+      ),
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 10),
         side: const BorderSide(color: AppColors.border),
@@ -289,7 +298,8 @@ class SocialButton extends StatelessWidget {
     );
   }
 }
-class AppDropdown extends StatelessWidget{
+
+class AppDropdown extends StatelessWidget {
   final List<DropDownResponse> items;
   final DropDownResponse? selectedItem;
   final String hintText;
@@ -313,15 +323,12 @@ class AppDropdown extends StatelessWidget{
       decoration: InputDecoration(
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(
-              color: AppColors.error),
+          borderSide: BorderSide(color: AppColors.error),
         ),
         labelText: hintText,
         labelStyle: AppTextStyles.bodySmall,
         fillColor: AppColors.cardBg,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12),
       ),
 
@@ -336,11 +343,11 @@ class AppDropdown extends StatelessWidget{
 
       validator: isValidator
           ? (value) {
-        if (value == null) {
-          return 'Please select $hintText';
-        }
-        return null;
-      }
+              if (value == null) {
+                return 'Please select $hintText';
+              }
+              return null;
+            }
           : null,
     );
   }
@@ -381,9 +388,10 @@ class AppTextFieldFormWidget extends StatefulWidget {
   final double? height;
   final double? width;
   final String hint;
-  final String? label;
+  // final String? label;
   final String? validationMessage;
   final TextInputType keyboardType;
+  final bool isEnabled;
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLength;
   final double? fontSize;
@@ -414,10 +422,11 @@ class AppTextFieldFormWidget extends StatefulWidget {
 
   const AppTextFieldFormWidget({
     Key? key,
-    this.height = 75,
-    this.width,
+    this.height = 48,
+    this.width = 350,
     this.hint = '',
-    this.label,
+    this.isEnabled = true,
+    // this.label,
     this.keyboardType = TextInputType.text,
     this.maxLength,
     this.fontSize = 14,
@@ -450,8 +459,7 @@ class AppTextFieldFormWidget extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<AppTextFieldFormWidget> createState() =>
-      _AppTextFieldFormWidgetState();
+  State<AppTextFieldFormWidget> createState() => _AppTextFieldFormWidgetState();
 }
 
 class _AppTextFieldFormWidgetState extends State<AppTextFieldFormWidget> {
@@ -465,115 +473,122 @@ class _AppTextFieldFormWidgetState extends State<AppTextFieldFormWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: (widget.maxLines! > 1 || widget.isValidator || widget.customValidator != null) ? null : widget.height,
-      width: widget.width,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          /// Label
-          if (widget.label != null) ...[
-            Text(
-              widget.label!,
-              style: AppTextStyles.sectionTitle,
-            ),
-            const SizedBox(height: 5),
-          ],
+    final theme = context.theme;
+    final colors = context.appColors;
+    return LayoutBuilder(
+      builder: (context, constraints)  {
+        final resolvedWidth = widget.width == null
+            ? double.infinity
+            : widget.width! > constraints.maxWidth
+            ? constraints.maxWidth
+            : widget.width!;
+        return SizedBox(
+          height:
+              (widget.maxLines! > 1 ||
+                  widget.isValidator ||
+                  widget.customValidator != null)
+              ? null
+              : widget.height,
+          width: resolvedWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// Label
+              /// Text Field
+              TextFormField(
+                controller: widget.controller,
+                initialValue: widget.controller == null
+                    ? widget.initialValue
+                    : null,
+                focusNode: widget.focusNode,
+                keyboardType: widget.keyboardType,
+                obscureText: _obscureText,
+                maxLength: widget.maxLength,
+                maxLines: widget.maxLines,
+                minLines: widget.minLines,
+                autofocus: widget.autofocus,
+                enabled: widget.enabled,
+                autocorrect: widget.autoCorrect,
+                textInputAction: widget.textInputAction,
+                autofillHints: widget.autofillHints,
+                inputFormatters: widget.inputFormatters,
+                autovalidateMode: widget.autovalidateMode,
+                onTap: widget.onTap,
+                onChanged: widget.onChanged,
+                onFieldSubmitted: widget.onSubmitted,
+                onEditingComplete: widget.onEditingComplete,
 
-          /// Text Field
-          TextFormField(
-            controller: widget.controller,
-            initialValue:
-            widget.controller == null ? widget.initialValue : null,
-            focusNode: widget.focusNode,
-            keyboardType: widget.keyboardType,
-            obscureText: _obscureText,
-            maxLength: widget.maxLength,
-            maxLines: widget.maxLines,
-            minLines: widget.minLines,
-            autofocus: widget.autofocus,
-            enabled: widget.enabled,
-            autocorrect: widget.autoCorrect,
-            textInputAction: widget.textInputAction,
-            autofillHints: widget.autofillHints,
-            inputFormatters: widget.inputFormatters,
-            autovalidateMode: widget.autovalidateMode,
-            onTap: widget.onTap,
-            onChanged: widget.onChanged,
-            onFieldSubmitted: widget.onSubmitted,
-            onEditingComplete: widget.onEditingComplete,
+                style: theme.textTheme.bodyMedium,
+                validator: (value) {
+                  if (widget.customValidator != null) {
+                    return widget.customValidator!(value);
+                  }
 
-            style: TextStyle(
-              fontSize: widget.fontSize,
-              fontWeight: widget.fontWeight,
-              color: widget.textColor ?? Colors.black,
-            ),
+                  if (widget.isValidator) {
+                    if (value == null || value.trim().isEmpty) {
+                      return widget.validationMessage ??
+                          "${widget.hint} is required";
+                    }
+                  }
+                  return null;
+                },
 
-            validator: (value) {
-              if (widget.customValidator != null) {
-                return widget.customValidator!(value);
-              }
+                decoration: InputDecoration(
+                  floatingLabelBehavior: FloatingLabelBehavior.auto,
+                  fillColor: widget.isEnabled
+                      ? colors.cardSurface
+                      : colors.hoverSurface,
+                  hintText: widget.hint,
+                  hintStyle: theme.textTheme.titleSmall?.copyWith(
+                    color: colors.textMuted,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: colors.border, width: 1),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                  ),
 
-              if (widget.isValidator) {
-                if (value == null || value.trim().isEmpty) {
-                  return widget.validationMessage ??
-                      "${widget.hint} is required";
-                }
-              }
-              return null;
-            },
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+                  ),
 
-            decoration: InputDecoration(
-    labelText: widget.hint,
-    floatingLabelBehavior: FloatingLabelBehavior.auto,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  prefixIcon: widget.isSearch
+                      ? const Icon(Icons.search)
+                      : widget.prefixIcon,
 
-    filled: true,
-    fillColor: widget.backgroundColor ?? AppColors.cardBg,
-
-    contentPadding:
-    const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-
-    prefixIcon: widget.isSearch
-    ? const Icon(Icons.search)
-        : widget.prefixIcon,
-
-    suffixIcon: widget.showPasswordType
-    ? IconButton(
-    icon: Icon(
-    _obscureText
-    ? Icons.visibility_off
-        : Icons.visibility,
-    ),
-    onPressed: () {
-    setState(() {
-    _obscureText = !_obscureText;
-    });
-    },
-    )
-        : widget.suffixIcon,
-
-    border: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    ),
-
-    enabledBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: BorderSide(color: AppColors.border),
-    ),
-
-    focusedBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: BorderSide(color: AppColors.primary, width: 1.5),
-    ),
-
-    errorBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: BorderSide(color: AppColors.error),
-    ),
-    ),
+                  suffixIcon: widget.showPasswordType
+                      ? IconButton(
+                          icon: Icon(
+                            _obscureText ? Icons.visibility_off : Icons.visibility,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureText = !_obscureText;
+                            });
+                          },
+                        )
+                      : widget.suffixIcon,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      }
     );
   }
 }
@@ -673,8 +688,10 @@ class AppDropdownCustom<T> extends StatelessWidget {
               filled: true,
               fillColor: backgroundColor ?? AppColors.cardBg,
 
-              contentPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
+              ),
 
               prefixIcon: prefixIcon,
               suffixIcon: suffixIcon,
@@ -712,8 +729,7 @@ class AppDropdownCustom<T> extends StatelessWidget {
               }
 
               if (isValidator && value == null) {
-                return validationMessage ??
-                    "Please select $hintText";
+                return validationMessage ?? "Please select $hintText";
               }
 
               return null;
@@ -721,6 +737,47 @@ class AppDropdownCustom<T> extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class LabelCustomWidget extends StatelessWidget {
+  final bool isMobileView;
+  final String label;
+  final Widget widget;
+
+  const LabelCustomWidget({
+    super.key,
+    required this.isMobileView,
+    required this.label,
+    required this.widget,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (isMobileView) {
+      // Mobile: stack label above field, field takes full width
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$label :', style: context.theme.textTheme.titleLarge),
+          AppSpacing.sm.height,
+          widget,
+        ],
+      );
+    }
+
+    // Desktop: label on the left, field on the right.
+    // Expanded on the widget prevents overflow - the field takes
+    // whatever space remains after the label, never demands a
+    // fixed width from the Row's parent.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text('$label :', style: context.theme.textTheme.titleMedium),
+        AppSpacing.md.width,
+        Expanded(child: widget),
+      ],
     );
   }
 }

@@ -1,114 +1,384 @@
 import 'package:flutter/material.dart';
+import 'package:hisab_kitab/theme/theme.dart';
 
-// Your existing data model class
 class DropDownResponse {
   final String? text;
-  final String? value;
-  DropDownResponse({this.text, this.value});
+  final int? value;
+
+  const DropDownResponse({
+    this.text,
+    this.value,
+  });
+
+  @override
+  String toString() => text ?? '';
 }
 
-class CustomDropdownFormFieldSingle extends StatefulWidget {
-  final double? width;
+class AppSearchDropdown extends StatefulWidget {
   final String hintText;
+  final List<DropDownResponse> items;
   final DropDownResponse? selectedItem;
   final bool isEnabled;
-  final List<DropDownResponse>? items;
   final bool isValidator;
+  final double? width;
+  final double maxDropdownHeight;
   final ValueChanged<DropDownResponse?>? onChanged;
 
-  const CustomDropdownFormFieldSingle({
+  const AppSearchDropdown({
     super.key,
-    this.width,
     required this.hintText,
+    required this.items,
     this.selectedItem,
     this.isEnabled = true,
-    this.items,
     this.isValidator = false,
+    this.width,
+    this.maxDropdownHeight = 250,
     this.onChanged,
   });
 
   @override
-  State<CustomDropdownFormFieldSingle> createState() => _CustomDropdownFormFieldSingleState();
+  State<AppSearchDropdown> createState() => _AppSearchDropdownState();
 }
 
-class _CustomDropdownFormFieldSingleState extends State<CustomDropdownFormFieldSingle> {
-  DropDownResponse? _currentValue;
+class _AppSearchDropdownState extends State<AppSearchDropdown> {
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+  final LayerLink _layerLink = LayerLink();
 
+  OverlayEntry? _overlayEntry;
+  List<DropDownResponse> _filteredItems = [];
+  DropDownResponse? _selectedItem;
+
+  // Flag to prevent overlay from closing when tapping an item
+  bool _isSelectingItem = false;
+  bool _isOpen = false;
   @override
   void initState() {
     super.initState();
-    _currentValue = widget.selectedItem;
+    _selectedItem = widget.selectedItem;
+    _controller.text = widget.selectedItem?.text ?? '';
+    _filteredItems = List.from(widget.items);
+    _focusNode.addListener(_handleFocusChange);
   }
 
   @override
-  void didUpdateWidget(covariant CustomDropdownFormFieldSingle oldWidget) {
+  void didUpdateWidget(covariant AppSearchDropdown oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Sync internal state if the parent widget passes down a new value
     if (oldWidget.selectedItem != widget.selectedItem) {
-      setState(() {
-        _currentValue = widget.selectedItem;
-      });
+      _selectedItem = widget.selectedItem;
+      _controller.text = widget.selectedItem?.text ?? '';
     }
+
+    if (oldWidget.items != widget.items) {
+      _filteredItems = List.from(widget.items);
+      _rebuildOverlay();
+    }
+  }
+
+  void _handleFocusChange() {
+    if (_focusNode.hasFocus) {
+      _showOverlay();
+    } else {
+      // Don't close if user is in the middle of selecting an item
+      if (!_isSelectingItem) {
+        Future.delayed(const Duration(milliseconds: 200), () {
+          if (mounted && !_isSelectingItem) {
+            _removeOverlay();
+          }
+        });
+      }
+    }
+  }
+
+  void _filterItems(String value) {
+    setState(() {
+      _filteredItems = widget.items.where((item) {
+        return (item.text ?? '').toLowerCase().contains(value.toLowerCase());
+      }).toList();
+    });
+    _rebuildOverlay();
+  }
+
+  void _rebuildOverlay() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _overlayEntry != null) {
+        _overlayEntry!.markNeedsBuild();
+      }
+    });
+  }
+
+  void _selectItem(DropDownResponse item) {
+    _isSelectingItem = true;
+
+    setState(() {
+      _selectedItem = item;
+      _controller.text = item.text ?? '';
+      // Reset filter so all items show next time
+      _filteredItems = List.from(widget.items);
+    });
+
+    widget.onChanged?.call(item);
+    _removeOverlay();
+    _focusNode.unfocus();
+
+    // Reset flag after a short delay
+    Future.delayed(const Duration(milliseconds: 300), () {
+      _isSelectingItem = false;
+    });
+  }
+
+  void _clearSelection() {
+    setState(() {
+      _selectedItem = null;
+      _controller.clear();
+      _filteredItems = List.from(widget.items);
+    });
+    widget.onChanged?.call(null);
+  }
+
+  void _showOverlay() {
+    if (_overlayEntry != null) return;
+    _overlayEntry = _createOverlay();
+    _isOpen = true;
+    setState(() {});
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  void _removeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+
+    _isOpen = false;
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  OverlayEntry _createOverlay() {
+    return OverlayEntry(
+      builder: (overlayContext) {
+        final RenderBox? renderBox = context.findRenderObject() as RenderBox?;
+        if (renderBox == null || !renderBox.attached) return const SizedBox.shrink();
+
+        final Size size = renderBox.size;
+        final Offset offset = renderBox.localToGlobal(Offset.zero);
+        final screenHeight = MediaQuery.of(context).size.height;
+        final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+        final double spaceBelow = screenHeight - bottomInset - offset.dy - size.height - 8;
+        final double spaceAbove = offset.dy - 8;
+        final bool showAbove = spaceBelow < widget.maxDropdownHeight && spaceAbove > spaceBelow;
+
+        final double availableSpace = showAbove ? spaceAbove : spaceBelow;
+
+        // ✅ Calculate actual content height based on item count
+        const double itemHeight = 40.0; // ListTile dense height
+        const double emptyHeight = 44.0;
+        final double contentHeight = _filteredItems.isEmpty
+            ? emptyHeight
+            : _filteredItems.length * itemHeight;
+
+        // ✅ Use actual content height if it fits, otherwise cap at available space
+        final double dropdownHeight = contentHeight.clamp(0, availableSpace.clamp(100, widget.maxDropdownHeight));
+
+        return Positioned(
+          width: size.width,
+          child: CompositedTransformFollower(
+            link: _layerLink,
+            showWhenUnlinked: false,
+            targetAnchor: showAbove ? Alignment.topLeft : Alignment.bottomLeft,
+            followerAnchor: showAbove ? Alignment.bottomLeft : Alignment.topLeft,
+            offset: Offset(0, showAbove ? -4 : 4),
+            child: Material(
+              elevation: 6,
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                // ✅ Use exact height instead of ConstrainedBox maxHeight
+                height: dropdownHeight,
+                child: _filteredItems.isEmpty
+                    ? const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text('No Data Found'),
+                )
+                    : ListView.builder(
+                  padding: EdgeInsets.zero,
+                  // ✅ Remove shrinkWrap — fixed height SizedBox handles it
+                  itemCount: _filteredItems.length,
+                  itemBuilder: (_, index) {
+                    final item = _filteredItems[index];
+                    return InkWell( onTap: () => _selectItem(item),
+                      child: ListTile(
+                        dense: true,
+                        title: Text(item.text ?? ''),
+                        // onTap: () => _selectItem(item),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+  // OverlayEntry _createOverlay() {
+  //   return OverlayEntry(
+  //     builder: (overlayContext) {
+  //       final RenderBox? renderBox = context.findRenderObject() as RenderBox?;
+  //       if (renderBox == null || !renderBox.attached) return const SizedBox.shrink();
+  //
+  //       final Size size = renderBox.size;
+  //       final Offset offset = renderBox.localToGlobal(Offset.zero);
+  //       final screenHeight = MediaQuery.of(context).size.height;
+  //       final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+  //
+  //       final double spaceBelow = screenHeight - bottomInset - offset.dy - size.height - 8;
+  //       final double spaceAbove = offset.dy - 8;
+  //       final bool showAbove = spaceBelow < 150 && spaceAbove > spaceBelow;
+  //
+  //       // FIX 1: dense ListTile is 48px, not 40px
+  //       const double itemHeight = 48.0;
+  //       const double emptyHeight = 44.0;
+  //
+  //       final double contentHeight = _filteredItems.isEmpty
+  //           ? emptyHeight
+  //           : _filteredItems.length * itemHeight;
+  //
+  //       // FIX 2: use actual available space, cap at maxDropdownHeight — no double-clamp
+  //       final double availableSpace = showAbove ? spaceAbove : spaceBelow;
+  //       final double dropdownHeight = contentHeight.clamp(
+  //         0,
+  //         availableSpace.clamp(0, widget.maxDropdownHeight),
+  //       );
+  //
+  //       return Positioned(
+  //         width: size.width,
+  //         child: CompositedTransformFollower(
+  //           link: _layerLink,
+  //           showWhenUnlinked: false,
+  //           targetAnchor: showAbove ? Alignment.topLeft : Alignment.bottomLeft,
+  //           followerAnchor: showAbove ? Alignment.bottomLeft : Alignment.topLeft,
+  //           offset: Offset(0, showAbove ? -4 : 4),
+  //           child: Material(
+  //             elevation: 6,
+  //             borderRadius: BorderRadius.circular(8),
+  //             child: SizedBox(
+  //               height: dropdownHeight,
+  //               child: _filteredItems.isEmpty
+  //                   ? const Padding(
+  //                 padding: EdgeInsets.all(12),
+  //                 child: Text('No Data Found'),
+  //               )
+  //                   : ListView.builder(
+  //                 padding: EdgeInsets.zero,
+  //                 itemCount: _filteredItems.length,
+  //                 itemBuilder: (_, index) {
+  //                   final item = _filteredItems[index];
+  //                   return ListTile(
+  //                     dense: true,
+  //                     title: Text(item.text ?? ''),
+  //                     onTap: () => _selectItem(item),
+  //                   );
+  //                 },
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+  @override
+  void dispose() {
+    _removeOverlay();
+    _controller.dispose();
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Standard cross-platform responsive width logic (Mobile vs Web)
-    double screenWidth = MediaQuery.of(context).size.width;
+    final theme = context.theme;
+    final colors = context.appColors;
+    final screenWidth = MediaQuery.of(context).size.width;
     double adjustedWidth = widget.width ?? screenWidth;
-    if (screenWidth >= 600 && screenWidth < 1024) {
-      adjustedWidth = screenWidth * 0.75;
-    } else if (screenWidth >= 1024) {
-      adjustedWidth = 350.0;
+    if (widget.width == null) {
+      if (screenWidth >= 600 && screenWidth < 1024) {
+        adjustedWidth = screenWidth * 0.75;
+      } else if (screenWidth >= 1024) {
+        adjustedWidth = 350;
+      }
     }
 
-    return IgnorePointer(
-      ignoring: !widget.isEnabled,
-      child: SizedBox(
-        width: widget.width ?? adjustedWidth,
-        child: DropdownButtonFormField<DropDownResponse>(
-          initialValue: _currentValue,
-
-          hint: Text(widget.hintText),
-          isExpanded: true, // Prevents layout overflow on web/desktop environments
-          validator: widget.isValidator && widget.isEnabled
+    return SizedBox(
+      width: adjustedWidth,
+      child: CompositedTransformTarget(
+        link: _layerLink,
+        child: TextFormField(
+          controller: _controller,
+          focusNode: _focusNode,
+          enabled: widget.isEnabled,
+          validator: widget.isValidator
               ? (value) {
-            if (value == null) return widget.hintText;
+            if (_selectedItem == null) return widget.hintText;
             return null;
           }
               : null,
-          // The core implementation logic to support cross-platform clearing
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
-            // Shows an 'X' button to clear selection if an item is selected
-            suffixIcon: _currentValue != null && widget.isEnabled
+            fillColor: widget.isEnabled? colors.cardSurface:colors.hoverSurface,
+            hintText: widget.hintText,
+            hintStyle: theme.textTheme.titleSmall?.copyWith(color: colors.textMuted),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide:  BorderSide(
+                color: colors.border,
+                width: 1
+              ),
+            ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(
+                  color: Colors.red,
+                  width: 1.5,
+                ),
+                ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(
+                  color: Colors.red,
+                  width: 1.5,
+                ),
+              ),
+
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: AppColors.primary,
+                  width: 1.5,
+                ),
+              ),
+
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
+            suffixIcon: _selectedItem != null
                 ? IconButton(
-              icon: const Icon(Icons.clear, size: 20),
-              onPressed: () {
-                setState(() {
-                  _currentValue = null; // Triggers UI clear
-                });
-                widget.onChanged?.call(null); // Notifies parent form
-              },
+              icon: const Icon(Icons.clear),
+              onPressed: _clearSelection,
             )
-                : null,
+                : Icon(
+              _isOpen
+                  ? Icons.arrow_drop_up_outlined
+                  : Icons.arrow_drop_down_outlined,
+            ),
           ),
-          // Map elements smoothly to the UI dropdown layout viewport
-          items: widget.items?.map((DropDownResponse item) {
-            return DropdownMenuItem<DropDownResponse>(
-              value: item,
-              child: Text(item.text ?? ''),
-            );
-          }).toList() ?? [],
-          onChanged: widget.isEnabled
-              ? (DropDownResponse? newValue) {
-            setState(() {
-              _currentValue = newValue;
-            });
-            widget.onChanged?.call(newValue);
-          }
-              : null,
+          onChanged: _filterItems,
         ),
       ),
     );

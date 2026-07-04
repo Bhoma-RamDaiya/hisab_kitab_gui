@@ -1,32 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hisab_kitab/core/common_component/device_type.dart';
+import 'package:hisab_kitab/core/di/injector.dart';
 import 'package:hisab_kitab/core/layout/app_shell.dart';
-import 'package:hisab_kitab/core/layout/bloc/app_drawer_bloc.dart';
 import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
-import 'package:hisab_kitab/core/layout/widgets/app_end_drawer.dart';
-import 'package:hisab_kitab/core/layout/widgets/app_sidebar.dart';
+import 'package:hisab_kitab/core/router/route_binding.dart';
 import 'package:hisab_kitab/features/auth/login/bloc/login_bloc.dart';
 import 'package:hisab_kitab/features/auth/login/view/login.dart';
 import 'package:hisab_kitab/features/auth/login/view/sign_up_screens.dart';
-import 'package:hisab_kitab/features/dashboard/view/dashboard_view.dart';
-import 'package:hisab_kitab/features/search/view/search_view.dart';
-import 'package:hisab_kitab/features/splash/splash_screen.dart';
-import 'package:hisab_kitab/features/workers/view/workers_view.dart';
-import 'package:hisab_kitab/features/orders/view/orders_view.dart';
+import 'package:hisab_kitab/features/billing/bloc/billing_bloc.dart';
 import 'package:hisab_kitab/features/billing/view/billing_list_view.dart';
 import 'package:hisab_kitab/features/billing/view/billing_view.dart';
-import 'package:hisab_kitab/features/payments/view/payments_view.dart';
-import 'package:hisab_kitab/features/reports/view/reports_view.dart';
-import 'package:hisab_kitab/features/profile/view/profile_view.dart';
-import 'package:hisab_kitab/features/settings/view/settings_view.dart';
+import 'package:hisab_kitab/features/dashboard/bloc/dashboard_bloc.dart';
+import 'package:hisab_kitab/features/dashboard/view/dashboard_view.dart';
 import 'package:hisab_kitab/features/notifications/view/notifications_view.dart';
+import 'package:hisab_kitab/features/orders/view/orders_view.dart';
+import 'package:hisab_kitab/features/payments/view/payments_view.dart';
+import 'package:hisab_kitab/features/profile/view/profile_view.dart';
+import 'package:hisab_kitab/features/reports/view/reports_view.dart';
+import 'package:hisab_kitab/features/search/view/search_view.dart';
+import 'package:hisab_kitab/features/settings/view/settings_view.dart';
+import 'package:hisab_kitab/features/splash/splash_screen.dart';
+import 'package:hisab_kitab/features/workers/view/workers_view.dart';
 
 class AppRoutes {
-  final _rootNavigatorKey =
-  GlobalKey<NavigatorState>();
+  final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
   AppRoutes._();
+
   static const String splash = '/';
   static const String login = '/login';
   static const String signup = '/signup';
@@ -57,8 +58,8 @@ final List<RouteBase> appRoutes = [
     path: AppRoutes.login,
     pageBuilder: (context, state) => CustomTransitionPage(
       key: state.pageKey,
-      child: BlocProvider(
-        create: (_) => LoginBloc(),
+      child: RouteBinding<LoginBloc>(
+        bloc: () => getIt<LoginBloc>(),
         child: LoginScreen(),
       ),
       transitionsBuilder: _fadeTransition,
@@ -69,8 +70,8 @@ final List<RouteBase> appRoutes = [
     path: AppRoutes.signup,
     pageBuilder: (context, state) => CustomTransitionPage(
       key: state.pageKey,
-      child: BlocProvider(
-        create: (_) => LoginBloc(),
+      child: RouteBinding<LoginBloc>(
+        bloc: () => getIt<LoginBloc>(),
         child: const SignupScreen(),
       ),
       transitionsBuilder: _fadeTransition,
@@ -94,7 +95,10 @@ final List<RouteBase> appRoutes = [
         path: AppRoutes.dashboard,
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
-          child:  DashboardView(),
+          child: RouteBinding<DashboardBloc>(
+            bloc: () => getIt<DashboardBloc>(),
+            child: DashboardView(),
+          ),
           transitionsBuilder: _fadeTransition,
         ),
       ),
@@ -134,7 +138,10 @@ final List<RouteBase> appRoutes = [
         path: AppRoutes.billingCreate,
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
-          child: const BillingView(),
+          child: RouteBinding<BillingBloc>(
+            bloc: () => getIt<BillingBloc>(),
+            child: const BillingView(),
+          ),
           transitionsBuilder: _fadeTransition,
         ),
       ),
@@ -186,11 +193,11 @@ final List<RouteBase> appRoutes = [
 
 // ── TRANSITION ───────────────────────────────────────────────
 Widget _fadeTransition(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-    ) {
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  Widget child,
+) {
   return FadeTransition(
     opacity: CurveTween(curve: Curves.easeInOut).animate(animation),
     child: child,

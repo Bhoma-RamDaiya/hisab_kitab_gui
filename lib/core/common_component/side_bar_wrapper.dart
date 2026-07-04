@@ -28,7 +28,7 @@ import 'package:flutter/material.dart';
    late final Animation<double> _widthAnimation;
    bool _visuallyCollapsed = false;
 
-   static const double _expandedWidth = 280.0;
+   static const double _expandedWidth = 240.0;
    static const double _collapsedWidth = 76.0;
 
    @override

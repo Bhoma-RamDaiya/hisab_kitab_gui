@@ -16,6 +16,9 @@ class SessionManager {
   String? get accessToken =>
       _session?.accessToken;
 
+  String? get refreshToken =>
+      _session?.refreshToken;
+
   num? get userId =>
       _session?.userId;
 

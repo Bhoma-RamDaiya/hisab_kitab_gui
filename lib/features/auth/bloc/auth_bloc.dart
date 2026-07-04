@@ -2,9 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisab_kitab/core/network/session_manager.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_event.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_state.dart';
+import 'package:hisab_kitab/features/auth/login/repository/auth_repository.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc() : super(AuthInitial()) {
+  final AuthRepository authRepository;
+  AuthBloc(this.authRepository) : super(AuthInitial()) {
     on<AppStarted>(_onAppStarted);
     on<UserLoggedIn>(_onUserLoggedIn);
     on<UserLoggedOut>(_onUserLoggedOut);
@@ -38,13 +40,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthAuthenticated(event.session));
   }
 
-  Future<void> _onUserLoggedOut(
-      UserLoggedOut event,
-      Emitter<AuthState> emit,
-      ) async {
-    await SessionManager.instance
-        .clearSession();
-
+  Future<void> _onUserLoggedOut(UserLoggedOut event, Emitter<AuthState> emit) async {
+    // session_manager.dart — add alongside the existing getters
+    String?  refreshToken =SessionManager.instance.refreshToken;
+    try {
+      await authRepository.logout(refreshToken??''); // <- the actual API call you asked for
+    } catch (_) {
+      // even if the API call fails, still log the user out locally
+    }
+    await SessionManager.instance.clearSession();
     emit(AuthUnauthenticated());
   }
+  // Future<void> _onUserLoggedOut(
+  //     UserLoggedOut event,
+  //     Emitter<AuthState> emit,
+  //     ) async {
+  //   await SessionManager.instance
+  //       .clearSession();
+  //
+  //   emit(AuthUnauthenticated());
+  // }
 }

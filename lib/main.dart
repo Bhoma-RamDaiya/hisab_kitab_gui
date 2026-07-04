@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hisab_kitab/core/di/injector.dart';
 import 'package:hisab_kitab/core/layout/bloc/app_drawer_bloc.dart';
 
 import 'package:hisab_kitab/core/router/routes.dart';
@@ -18,8 +19,12 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
   GoRouter.optionURLReflectsImperativeAPIs = true;
-  final authBloc = AuthBloc();
+  await setupInjector();
 
+
+  // final authBloc = AuthBloc();
+  // authBloc.add(AppStarted());
+  final authBloc = getIt<AuthBloc>();
   authBloc.add(AppStarted());
 
   runApp(
@@ -64,6 +69,7 @@ class _MyAppState extends State<MyApp> {
   initializeRouter(){
     router = GoRouter(
       initialLocation: AppRoutes.splash,
+      // initialLocation: AppRoutes.dashboard,
       refreshListenable:
       GoRouterRefreshStream(widget.authBloc.stream),
 
@@ -72,24 +78,18 @@ class _MyAppState extends State<MyApp> {
           AppRoutes.login,
           AppRoutes.signup,
         };
-
         final authState = widget.authBloc.state;
-
         final currentRoute = state.matchedLocation;
-
         final isLoginRoute =
             currentRoute == AppRoutes.login;
-
         final isSplashRoute =
             currentRoute == AppRoutes.splash;
-
         if (authState is AuthLoading ||
             authState is AuthInitial) {
           return isSplashRoute
               ? null
               : AppRoutes.splash;
         }
-
         if (authState is AuthAuthenticated) {
           if (isLoginRoute || isSplashRoute) {
             return AppRoutes.dashboard;
@@ -105,7 +105,7 @@ class _MyAppState extends State<MyApp> {
           }
         }
 
-        return null;
+        // return null;
       },
 
       routes: appRoutes,
@@ -113,57 +113,6 @@ class _MyAppState extends State<MyApp> {
   }
   @override
   Widget build(BuildContext context) {
-    // final GoRouter router = GoRouter(
-    //   initialLocation: AppRoutes.splash,
-    //
-    //   refreshListenable:
-    //   GoRouterRefreshStream(widget.authBloc.stream),
-    //
-    //   redirect: (context, state) {
-    //     final publicRoutes = {
-    //       AppRoutes.login,
-    //       AppRoutes.signup,
-    //     };
-    //     final authState = widget.authBloc.state;
-    //
-    //     final isLoginRoute =
-    //         state.fullPath == AppRoutes.login;
-    //
-    //     final isSplashRoute =
-    //         state.fullPath == AppRoutes.splash;
-    //
-    //     /// While checking session
-    //     if (authState is AuthLoading ||
-    //         authState is AuthInitial) {
-    //       return isSplashRoute
-    //           ? null
-    //           : AppRoutes.splash;
-    //     }
-    //
-    //     /// User authenticated
-    //     if (authState is AuthAuthenticated) {
-    //       if (isLoginRoute ||
-    //           isSplashRoute) {
-    //         return AppRoutes.dashboard;
-    //       }
-    //     }
-    //
-    //     /// User not authenticated
-    //     if (authState is AuthUnauthenticated) {
-    //       final isPublicRoute =
-    //       publicRoutes.contains(state.fullPath);
-    //
-    //       if (!isPublicRoute) {
-    //         return AppRoutes.login;
-    //       }
-    //     }
-    //
-    //     return null;
-    //   },
-    //
-    //   routes: appRoutes,
-    // );
-
     return BlocBuilder<ThemeBloc, ThemeMode>(
       builder: (context, themeMode) {
         return MaterialApp.router(

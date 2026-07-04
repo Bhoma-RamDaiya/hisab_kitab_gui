@@ -185,18 +185,25 @@ class _SettingsViewState extends State<SettingsView> {
           Row(
             children: const [
               Expanded(
-                child: AppTextFieldFormWidget(
-                  label: 'FULL NAME',
-                  hint: 'Alexander Sterling',
-                  backgroundColor: Colors.transparent,
+               child:   LabelCustomWidget(
+                  isMobileView: false,
+                 label: 'FULL NAME',
+                  widget: AppTextFieldFormWidget(
+                    hint: 'Name',
+                    backgroundColor: Colors.transparent,
+                  ),
                 ),
               ),
               SizedBox(width: 24),
               Expanded(
-                child: AppTextFieldFormWidget(
-                  label: 'EMAIL ADDRESS',
-                  hint: 'a.sterling@workflowpro.com',
-                  backgroundColor: Colors.transparent,
+               child:  LabelCustomWidget(
+                  isMobileView: false,
+                    label: 'EMAIL ADDRESS',
+                  widget:AppTextFieldFormWidget(
+
+                    hint: 'a.sterling@workflowpro.com',
+                    backgroundColor: Colors.transparent,
+                  )
                 ),
               ),
             ],

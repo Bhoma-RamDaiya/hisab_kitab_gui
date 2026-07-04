@@ -29,7 +29,7 @@ class _AppSidebarItemState extends State<AppSidebarItem> {
   @override
   void initState() {
     super.initState();
-    // Fade animation: controller=0(expanded) → text visible
+    // Size transition animation: controller=0(expanded) → text visible
     //                 controller=1(collapsed) → text invisible
     // So we REVERSE it: 0=invisible, 1=visible → use (1 - controller)
     _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
@@ -85,12 +85,12 @@ class _AppSidebarItemState extends State<AppSidebarItem> {
                   // Flexible makes the faded content YIELD space during animation
                   // exactly like SidebarXCell uses Flexible(flex:6) on its text
                   Flexible(
-                    child: FadeTransition(
-                      opacity: _fadeAnimation,
+                    child: SizeTransition(
+                      sizeFactor:ReverseAnimation(widget.animationController),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 13),
                           Flexible(
                             child: Text(
                               widget.item.title,
