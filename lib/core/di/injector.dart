@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hisab_kitab/features/auth/auth_module.dart';
 import 'package:hisab_kitab/features/billing/billing_module.dart';
 import 'package:hisab_kitab/features/dashboard/dashboard_module.dart';
+import 'package:hisab_kitab/features/profile/profile_module.dart';
 
 import 'app_module.dart';
 import 'injectable_module.dart';
@@ -16,6 +17,7 @@ final List<InjectableModule> _modules = [
   AuthModule(),
   DashboardModule(),
   BillingModule(),
+  ProfileModule(),
   // WorkersModule(),
 ];
 

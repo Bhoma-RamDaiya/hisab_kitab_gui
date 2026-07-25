@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
-import 'package:hisab_kitab/theme/theme.dart';
-import 'package:hisab_kitab/core/design/app_pading.dart';
-import 'package:hisab_kitab/core/common_component/common_widget.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
+import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
+import 'package:hisab_kitab/core/common_component/common_widget.dart';
+import 'package:hisab_kitab/core/design/app_pading.dart';
+import 'package:hisab_kitab/features/profile/bloc/profile_bloc.dart';
+import 'package:hisab_kitab/features/profile/bloc/profile_event.dart';
+import 'package:hisab_kitab/features/profile/bloc/profile_state.dart';
+import 'package:hisab_kitab/features/profile/data/profile_response.dart';
+import 'package:hisab_kitab/features/profile/view/organisation_view.dart';
+import 'package:hisab_kitab/theme/theme.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -13,6 +19,13 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
+  @override
+  void initState() {
+    // TODO: implement initState
+    context.read<ProfileBloc>().add(GetUserEvent());
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -25,11 +38,15 @@ class _ProfileViewState extends State<ProfileView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // --- Custom Top Search Bar ---
-            _buildSearchTopBar(context,),
-            const SizedBox(height: 24),
+            _buildSearchTopBar(context),
+            const SizedBox(height: 20),
 
             // --- Cover Card Banner Section ---
-            _buildProfileBannerCard(context ),
+            BlocBuilder<ProfileBloc, ProfileState>(
+              builder: (context, state) {
+                return _buildProfileBannerCard(context, state.profileModel);
+              },
+            ),
             const SizedBox(height: 24),
 
             // --- Form Panels Columns ---
@@ -38,17 +55,24 @@ class _ProfileViewState extends State<ProfileView> {
               children: [
                 // Left Panel: Account Details
                 Expanded(
-                  child: _buildAccountDetailsCard(context),
+                  child: BlocBuilder<ProfileBloc, ProfileState>(
+                    builder: (context, state) {
+                      return _buildAccountDetailsCard(
+                        context,
+                        state.profileModel,
+                      );
+                    },
+                  ),
                 ),
-                const SizedBox(width: 24),
+                AppSpacing.md.width,
                 // Right Panel: Professional Details
-                Expanded(
-                  child: _buildProfessionalDetailsCard(context),
-                ),
+                Expanded(child: _buildProfessionalDetailsCard(context)),
               ],
             ),
 
-            const SizedBox(height: 36),
+          AppSpacing.lg.height,
+          OrganisationView(),
+          AppSpacing.lg.height,
 
             // --- Footer ---
             Row(
@@ -60,9 +84,23 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
                 Row(
                   children: [
-                    Text('Privacy Policy', style: TextStyle(color: Colors.grey, fontSize: 11, decoration: TextDecoration.underline)),
+                    Text(
+                      'Privacy Policy',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 11,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
                     SizedBox(width: 16),
-                    Text('Security Standards', style: TextStyle(color: Colors.grey, fontSize: 11, decoration: TextDecoration.underline)),
+                    Text(
+                      'Security Standards',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 11,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -73,15 +111,14 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  Widget _buildSearchTopBar(BuildContext context,) {
-
+  Widget _buildSearchTopBar(BuildContext context) {
     return const Row(
       children: [
         Icon(Icons.search, color: Colors.grey),
         SizedBox(width: 8),
         Expanded(
           child: AppTextFieldFormWidget(
-            suffixIcon:  Icon(Icons.search,),
+            suffixIcon: Icon(Icons.search),
             hint: 'Search profiles or data...',
           ),
         ),
@@ -91,22 +128,22 @@ class _ProfileViewState extends State<ProfileView> {
         SizedBox(width: 12),
         CircleAvatar(
           radius: 14,
-          backgroundImage: NetworkImage('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'),
+          backgroundImage: NetworkImage(
+            'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildProfileBannerCard(BuildContext context) {
+  Widget _buildProfileBannerCard(
+    BuildContext context,
+    ProfileModel? profileModel,
+  ) {
     final theme = context.theme;
     final colors = context.appColors;
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.border),
-
-      ),
+    return AppCard(
+      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -117,7 +154,10 @@ class _ProfileViewState extends State<ProfileView> {
               Container(
                 height: 180,
                 decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12)),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                  ),
                   gradient: LinearGradient(
                     colors: [Color(0xFFE0E7FF), Color(0xFFEEF2FF)],
                     begin: Alignment.topLeft,
@@ -130,7 +170,10 @@ class _ProfileViewState extends State<ProfileView> {
                 top: 16,
                 child: AppAnimatedButton(
                   onTap: () {},
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   icon: Icons.camera_alt_outlined,
                   text: 'Update Cover',
                 ),
@@ -145,9 +188,16 @@ class _ProfileViewState extends State<ProfileView> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 4),
-                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 8)],
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 8,
+                      ),
+                    ],
                     image: const DecorationImage(
-                      image: NetworkImage('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200'),
+                      image: NetworkImage(
+                        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200',
+                      ),
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -166,34 +216,50 @@ class _ProfileViewState extends State<ProfileView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Alexander Harrison',
+                      profileModel?.name ?? '',
                       style: theme.textTheme.titleLarge,
                     ),
                     const SizedBox(height: 4),
-                     Text(
+                    Text(
                       'Senior Industrial Lead & Operations Manager',
                       style: theme.textTheme.bodyLarge,
                     ),
                   ],
                 ),
-                Row(
-                  children: [
-                    AppAnimatedButton(
-                      onTap: () {},
-                      icon: Icons.edit_outlined,
-                      text: 'Edit Profile',
-                    ),
-                    const SizedBox(width: 8),
-                    AppAnimatedButton(
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Changes saved successfully!')),
-                        );
-                      },
-                      icon: Icons.check_rounded,
-                      text: 'Save Changes'
-                    ),
-                  ],
+                BlocBuilder<ProfileBloc, ProfileState>(
+                  builder: (context, state) {
+                    return Row(
+                      children: [
+                        AppAnimatedButton(
+                          onTap: () {},
+                          icon: Icons.edit_outlined,
+                          text:
+                              ((state.profileModel?.hasOrganization ?? false) ==
+                                  false)
+                              ? 'Add Organization'
+                              : 'View Organization',
+                        ),
+                        AppSpacing.sm.width,
+                        AppAnimatedButton(
+                          onTap: () {},
+                          icon: Icons.edit_outlined,
+                          text: 'Edit Profile',
+                        ),
+                        AppSpacing.sm.width,
+                        AppAnimatedButton(
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Changes saved successfully!'),
+                              ),
+                            );
+                          },
+                          icon: Icons.check_rounded,
+                          text: 'Save Changes',
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -203,76 +269,69 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  Widget _buildAccountDetailsCard(BuildContext context, ) {
+  Widget _buildAccountDetailsCard(BuildContext context, ProfileModel? profile) {
     final theme = context.theme;
     final colors = context.appColors;
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color:theme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.borderThin),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+
+      // for refrence in future any where needed
+      // decoration: BoxDecoration(
+      // color:theme.cardColor,
+      // borderRadius: BorderRadius.circular(12),
+      // border: Border.all(color: colors.borderThin),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children:  [
-              Icon(Icons.manage_accounts_rounded, color: colors.iconMuted, size: 20),
+            children: [
+              Icon(
+                Icons.manage_accounts_rounded,
+                color: colors.iconMuted,
+                size: 20,
+              ),
               SizedBox(width: 8),
-              Text('Account Details', style:theme.textTheme.headlineMedium),
+              Text('Account Details', style: theme.textTheme.headlineMedium),
             ],
           ),
           const SizedBox(height: 20),
-          const LabelCustomWidget(
+          LabelCustomWidget(
             isMobileView: false,
             label: 'Username',
-            widget:  AppTextFieldFormWidget(
-              hint: 'alex_harrison_pro',
-              backgroundColor: Colors.transparent,
-            ),
+            widget: Text(profile?.username ?? '-'),
           ),
 
           const SizedBox(height: 16),
-          const LabelCustomWidget(
+          LabelCustomWidget(
             isMobileView: false,
             label: 'Email Address',
-            widget: const AppTextFieldFormWidget(
-              hint: 'alexander.h@workflowpro.com',
-              prefixIcon: Icon(Icons.email_outlined, size: 18),
-              backgroundColor: Colors.transparent,
-            ),
+            widget: Text(profile?.email ?? '_'),
           ),
 
           const SizedBox(height: 16),
-          const LabelCustomWidget(
-            isMobileView: true,
+          LabelCustomWidget(
+            isMobileView: false,
             label: 'Phone Number',
-            widget: const AppTextFieldFormWidget(
-              hint: '+1 (555) 012-4567',
-              prefixIcon: Icon(Icons.phone_outlined, size: 18),
-              backgroundColor: Colors.transparent,
-            ),
+            widget: Text(profile?.phoneNumber ?? '-'),
           ),
-
           const SizedBox(height: 16),
-          const LabelCustomWidget(
+          LabelCustomWidget(
             isMobileView: false,
             label: 'Mailing Address',
-            widget: const AppTextFieldFormWidget(
-              hint: 'Mailing Address',
-              prefixIcon: Icon(Icons.location_on_outlined, size: 18),
-              maxLines: 3,
-              backgroundColor: Colors.transparent,
-            ),
+            widget: Text(profile?.username ?? '-'),
+            // const AppTextFieldFormWidget(
+            //   hint: 'Mailing Address',
+            //   prefixIcon: Icon(Icons.location_on_outlined, size: 18),
+            //   maxLines: 3,
+            //   backgroundColor: Colors.transparent,
+            // ),
           ),
-
         ],
       ),
     );
   }
 
-  Widget _buildProfessionalDetailsCard(BuildContext context, ) {
+  Widget _buildProfessionalDetailsCard(BuildContext context) {
     final theme = context.theme;
     final colors = context.appColors;
     return Container(
@@ -286,16 +345,27 @@ class _ProfileViewState extends State<ProfileView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children:  [
-              Icon(Icons.business_center_rounded, color: AppColors.chartBlue, size: 20),
+            children: [
+              Icon(
+                Icons.business_center_rounded,
+                color: AppColors.chartBlue,
+                size: 20,
+              ),
               SizedBox(width: 8),
-              Text('Professional Details', style: theme.textTheme.headlineMedium),
+              Text(
+                'Professional Details',
+                style: theme.textTheme.headlineMedium,
+              ),
             ],
           ),
           const SizedBox(height: 20),
           AppDropdownCustom<String>(
             label: 'Current Role',
-            items: const ['Senior Industrial Lead', 'Operations Manager', 'Fleet Lead'],
+            items: const [
+              'Senior Industrial Lead',
+              'Operations Manager',
+              'Fleet Lead',
+            ],
             itemLabel: (v) => v,
             selectedItem: 'Senior Industrial Lead',
             onChanged: (val) {},
@@ -303,8 +373,8 @@ class _ProfileViewState extends State<ProfileView> {
           const SizedBox(height: 16),
           const LabelCustomWidget(
             isMobileView: false,
-              label: 'Organization',
-            widget:    AppTextFieldFormWidget(
+            label: 'Organization',
+            widget: AppTextFieldFormWidget(
               hint: 'WorkFlow Professional Services Group',
               prefixIcon: Icon(Icons.domain_rounded, size: 18),
               backgroundColor: Colors.transparent,
@@ -315,7 +385,7 @@ class _ProfileViewState extends State<ProfileView> {
           const LabelCustomWidget(
             isMobileView: false,
             label: 'Joining Date',
-            widget:  AppTextFieldFormWidget(
+            widget: AppTextFieldFormWidget(
               hint: 'Select Date',
               prefixIcon: Icon(Icons.calendar_today_rounded, size: 18),
               backgroundColor: Colors.transparent,
@@ -329,20 +399,31 @@ class _ProfileViewState extends State<ProfileView> {
             decoration: BoxDecoration(
               color: theme.scaffoldBackgroundColor,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.2)),
+              border: Border.all(
+                color: const Color(0xFF3B82F6).withOpacity(0.2),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.verified_user_rounded, color: Color(0xFF3B82F6), size: 28),
+                const Icon(
+                  Icons.verified_user_rounded,
+                  color: Color(0xFF3B82F6),
+                  size: 28,
+                ),
                 const SizedBox(width: 16),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Verified Professional Account',
-                      style: theme.textTheme.titleSmall
+                      style: theme.textTheme.titleSmall,
                     ),
-                     Text('Authenticated on Jan 14, 2024', style: theme.textTheme.titleSmall?.copyWith(color: colors.textPrimary)),
+                    Text(
+                      'Authenticated on Jan 14, 2024',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
                   ],
                 ),
               ],

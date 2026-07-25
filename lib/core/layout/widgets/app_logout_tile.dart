@@ -37,25 +37,27 @@ class AppLogoutTile extends StatelessWidget {
 
         return Container(
           margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          child: ListTile(
-            onTap: () => _showLogoutDialog(context),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-            leading: const Icon(
-              Icons.logout_rounded,
-              color: AppColors.error,
-              size: 20,
-            ),
-            title: Text(
-              'Sign Out',
-              style: AppTextStyles.navItem.copyWith(
-                fontWeight: FontWeight.w500,
-                color: AppColors.error,
+          child: Material(
+            child: ListTile(
+              onTap: () => _showLogoutDialog(context),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              leading: const Icon(
+                Icons.logout_rounded,
+                color: AppColors.error,
+                size: 20,
+              ),
+              title: Text(
+                'Sign Out',
+                style: AppTextStyles.navItem.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.error,
+                ),
+              ),
+              hoverColor: AppColors.errorLight.withValues(alpha:0.1),
             ),
-            hoverColor: AppColors.errorLight.withValues(alpha:0.1),
           ),
         );
       },

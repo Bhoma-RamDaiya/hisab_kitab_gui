@@ -74,12 +74,14 @@ class _SettingsViewState extends State<SettingsView> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
                         ),
-                        child: ListTile(
-                          leading: const Icon(Icons.logout_rounded, color: Colors.red, size: 18),
-                          title: const Text('LOGOUT', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 13)),
-                          onTap: () {
-                            context.read<AuthBloc>().add(UserLoggedOut());
-                          },
+                        child: Material(
+                          child: ListTile(
+                            leading: const Icon(Icons.logout_rounded, color: Colors.red, size: 18),
+                            title: const Text('LOGOUT', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 13)),
+                            onTap: () {
+                              context.read<AuthBloc>().add(UserLoggedOut());
+                            },
+                          ),
                         ),
                       ),
                     ],
