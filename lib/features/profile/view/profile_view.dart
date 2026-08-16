@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
+import 'package:hisab_kitab/core/router/routes.dart';
 import 'package:hisab_kitab/features/profile/bloc/profile_bloc.dart';
 import 'package:hisab_kitab/features/profile/bloc/profile_event.dart';
 import 'package:hisab_kitab/features/profile/bloc/profile_state.dart';
@@ -21,7 +23,7 @@ class ProfileView extends StatefulWidget {
 class _ProfileViewState extends State<ProfileView> {
   @override
   void initState() {
-    // TODO: implement initState
+
     context.read<ProfileBloc>().add(GetUserEvent());
     super.initState();
   }
@@ -70,8 +72,8 @@ class _ProfileViewState extends State<ProfileView> {
               ],
             ),
 
-          AppSpacing.lg.height,
-          OrganisationView(),
+          // AppSpacing.lg.height,
+          // OrganisationView(),
           AppSpacing.lg.height,
 
             // --- Footer ---
@@ -231,7 +233,9 @@ class _ProfileViewState extends State<ProfileView> {
                     return Row(
                       children: [
                         AppAnimatedButton(
-                          onTap: () {},
+                          onTap: () {
+                            context.push(AppRoutes.organization);
+                          },
                           icon: Icons.edit_outlined,
                           text:
                               ((state.profileModel?.hasOrganization ?? false) ==

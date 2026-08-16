@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
+import 'package:hisab_kitab/core/network/session_manager.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
@@ -24,10 +25,23 @@ class DashboardView extends StatelessWidget {
       appBar: AppBar(
       ),
 scaffoldKey: _scaffoldKey,
-      body: BlocProvider(
-        create: (_) => DashboardBloc(),
-        child: BlocBuilder<DashboardBloc, DashboardState>(
-          builder: (context, state) {
+      body:  BlocConsumer<DashboardBloc, DashboardState>(
+        listenWhen: (_, current) =>
+        current.orgListStatus == OrgListStatus.failure && current.orgError != null,
+        listener: (context, state) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.orgError ?? 'Something went wrong')),
+          );
+        },
+        builder: (context, state) {
+          final isSuperAdmin =
+              SessionManager.instance.userRole == 'SUPER_ADMIN';
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (isSuperAdmin && state.orgListStatus == OrgListStatus.initial) {
+              context.read<DashboardBloc>().add(const LoadRegisteredOrganizations());
+            }
+          });
             return SingleChildScrollView(
               padding: AppPadding.page(context),
               child: Column(
@@ -82,14 +96,14 @@ scaffoldKey: _scaffoldKey,
                       ),
                     ],
                   ),
-      
+
                   const SizedBox(height: AppSpacing.lg),
-      
+
                   // --- 6 Stats/KPI Cards Grid ---
                   _buildKpis(context),
-      
+
                   const SizedBox(height: AppSpacing.xl),
-      
+
                   // --- Graph and Payment Activity Row ---
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,9 +121,9 @@ scaffoldKey: _scaffoldKey,
                       ),
                     ],
                   ),
-      
+
                   const SizedBox(height: AppSpacing.xl),
-      
+
                   // --- Section: Recent Orders ---
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -132,18 +146,22 @@ scaffoldKey: _scaffoldKey,
                       ),
                     ],
                   ),
-      
+
                   const SizedBox(height: AppSpacing.sm),
-      
+
                   // --- Orders Table ---
                   _buildOrdersTable(context),
+
+                  if (isSuperAdmin) ...[
+                     AppSpacing.xl.height,
+                    _buildOrgRegistrationSection(context, state),
+                  ]
                 ],
               ),
             );
           },
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildKpis(BuildContext context) {
@@ -685,6 +703,158 @@ scaffoldKey: _scaffoldKey,
     context.read<LayoutBloc>().add(SetActiveRoute(routePath));
     context.go(routePath);
   }
+  Widget _buildOrgRegistrationSection(BuildContext context, DashboardState state) {
+    final themeColors = context.appColors;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Organization Registration Requests',
+          style: AppTextStyles.sectionTitle.copyWith(color: themeColors.textPrimary),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Container(
+          decoration: BoxDecoration(
+            color: themeColors.cardSurface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: themeColors.border),
+          ),
+          child: state.orgListStatus == OrgListStatus.loading
+              ? const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: CircularProgressIndicator()),
+          )
+              : state.organizations.isEmpty
+              ? const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(
+              child: Text(
+                'No pending organization requests',
+                style: TextStyle(color: Colors.grey),
+              ),
+            ),
+          )
+              : Table(
+            columnWidths: const {
+              0: FlexColumnWidth(1),   // Org Name
+              1: FlexColumnWidth(1),   // Owner
+              2: FlexColumnWidth(1),   // Applicant
+              3: FlexColumnWidth(1),   // Mobile
+              4: FlexColumnWidth(1),   // Status
+              5: FlexColumnWidth(1.2), // Actions
+            },
+            children: [
+              // Header
+              TableRow(
+                decoration: BoxDecoration(
+                  color: themeColors.elevatedSurface,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                  ),
+                ),
+                children: const [
+                  _TableHeader('Organization'),
+                  _TableHeader('Owner'),
+                  _TableHeader('Applicant'),
+                  _TableHeader('Mobile'),
+                  _TableHeader('Status'),
+                  _TableHeader('Actions'),
+                ],
+              ),
+              // Data rows
+              ...state.organizations.map((org) {
+                final isActing = state.actionInProgressId == org.registrationId;
+                return TableRow(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: themeColors.border),
+                    ),
+                  ),
+                  children: [
+                    _TableCell(org.organizationName ?? '-'),
+                    _TableCell(org.ownerName ?? '-'),
+                    _TableCell(org.applicantName ?? '-'),
+                    _TableCell(org.mobileNumber ?? '-'),
+                    // Status badge
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      child: UnconstrainedBox(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: _statusBg(org.status),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            org.status ?? '-',
+                            style: TextStyle(
+                              color: _statusColor(org.status),
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Actions
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                      child: isActing
+                          ? const Center(
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                          : Row(
+                        children: [
+                          _ActionButton(
+                            label: 'Approve',
+                            color: const Color(0xFF22C55E),
+                            onTap: () => context.read<DashboardBloc>().add(
+                              ApproveOrganization(org.registrationId!),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          _ActionButton(
+                            label: 'Reject',
+                            color: const Color(0xFFEF4444),
+                            onTap: () => context.read<DashboardBloc>().add(
+                              RejectOrganization(org.registrationId!),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              }),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Color _statusColor(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'approved': return const Color(0xFF22C55E);
+      case 'rejected': return const Color(0xFFEF4444);
+      default: return const Color(0xFFD97706); // pending
+    }
+  }
+
+  Color _statusBg(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'approved': return const Color(0xFFDCFCE7);
+      case 'rejected': return const Color(0xFFFEE2E2);
+      default: return const Color(0xFFFEF3C7); // pending
+    }
+  }
 }
 
 class _WeeklyProgressPainter extends CustomPainter {
@@ -827,4 +997,72 @@ class _OrderModel {
     required this.statusBg,
     this.amount = '\$0.00',
   });
+}
+
+class _TableHeader extends StatelessWidget {
+  final String text;
+  const _TableHeader(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: Text(
+        text,
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.grey),
+      ),
+    );
+  }
+}
+
+class _TableCell extends StatelessWidget {
+  final String text;
+  const _TableCell(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ActionButton({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: color.withValues(alpha: 0.4)),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: color,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
 }

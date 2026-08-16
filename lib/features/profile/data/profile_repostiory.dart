@@ -1,5 +1,6 @@
 import 'package:hisab_kitab/core/network/api_client.dart';
 import 'package:hisab_kitab/core/network/app_urls.dart';
+import 'package:hisab_kitab/features/profile/data/organization_registration.dart';
 class ProfileRepository {
   final ApiClient apiClient;
   ProfileRepository(this.apiClient);
@@ -8,5 +9,11 @@ class ProfileRepository {
  Future<Map<String , dynamic>?> getUserData() async{
   final response =await apiClient.get(AppUrls.getUser);
   return response.data['data'];
+ }
+
+  Future<Map<String , dynamic>?> addOrganization(OrganizationRegistration org) async{
+   final response =await apiClient.post(AppUrls.addOrganization , data: org.toJson());
+   return response.data['data'];
+
  }
 }

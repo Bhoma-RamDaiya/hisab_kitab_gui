@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:hisab_kitab/core/network/app_urls.dart';
 
 import 'session_manager.dart';
 
@@ -37,30 +38,28 @@ class AuthInterceptor extends Interceptor {
       DioException err,
       ErrorInterceptorHandler handler,
       ) async {
-    /// Ignore refresh API failure loop
+    print('🔴 onError TRIGGERED: ${err.requestOptions.path} - status: ${err.response?.statusCode}');
     if (_isRefreshApi(err.requestOptions.path)) {
       await SessionManager.instance.clearSession();
-
       return handler.next(err);
     }
 
-    if (err.response?.statusCode == 401) {
+    final alreadyRetried = err.requestOptions.extra['retried'] == true;
+
+    if (err.response?.statusCode == 401 && !alreadyRetried) {
       try {
         await _refreshToken();
 
-        final accessToken =
-            SessionManager.instance.accessToken;
+        final accessToken = SessionManager.instance.accessToken;
+        print('-=========================================${accessToken}');
+        final retryOptions = err.requestOptions
+          ..headers['Authorization'] = 'Bearer $accessToken'
+          ..extra['retried'] = true;
 
-        err.requestOptions.headers['Authorization'] =
-        'Bearer $accessToken';
-
-        final response =
-        await dio.fetch(err.requestOptions);
-
+        final response = await dio.fetch(retryOptions);
         return handler.resolve(response);
       } catch (e) {
         await SessionManager.instance.clearSession();
-
         return handler.next(err);
       }
     }
@@ -73,33 +72,39 @@ class AuthInterceptor extends Interceptor {
     if (_refreshCompleter != null) {
       return _refreshCompleter!.future;
     }
-
+    final refreshToken =
+        SessionManager.instance.refreshToken;
     _refreshCompleter = Completer<void>();
-
+Map<String, dynamic> postData = {
+  'refreshToken':refreshToken
+};
     try {
       final response = await dio.post(
-        '/auth/refresh-token',
+        AppUrls.refreshToken,data: postData
+
       );
 
       final data = response.data;
-
       final currentSession =
           SessionManager.instance.session;
 
       if (currentSession == null) {
+        print('-========================================= nulllll');
         throw Exception('Session expired');
       }
 
       final updatedSession =
       currentSession.copyWith(
-        accessToken: data['accessToken'],
+        accessToken: data['data']['accessToken'],
       );
 
       await SessionManager.instance
           .saveSession(updatedSession);
-
+print('-========================================= access token${updatedSession.accessToken}');
       _refreshCompleter?.complete();
+
     } catch (e) {
+      print('-========================================= error ');
       _refreshCompleter?.completeError(e);
 
       rethrow;
@@ -115,6 +120,6 @@ class AuthInterceptor extends Interceptor {
   }
 
   bool _isRefreshApi(String path) {
-    return path.contains('/auth/refresh-token');
+    return path.contains(AppUrls.refreshToken);
   }
 }

@@ -1,13 +1,17 @@
 
 class AppUrls {
-  static const String baseUrl = 'http://10.177.127.91:8080';
+  static const String baseUrl = 'http://10.55.235.91:8080';
 
   // ── Auth ───────────────────────────────────────────────
   static const String login = '/auth/login';
   static const String signup = '/auth/signup';
-  static const String refreshToken = '/auth/refresh-token';
+  static const String refreshToken = '/auth/refresh';
   static const String logout = '/auth/logout';
   static const String getUser = '/auth/get/user';
+  static const String addOrganization = '/organization/organization_registration';
+  static const String getAllRegisterOrganization = '/organization/get_organization_registration';
+  static const String approveRegisteredOrg = '/organization/approve_registered_org';
+  static const String rejectRegisteredOrg = '/organization/approve_registered_org';
 
 // Add new feature endpoint groups below as you build them, e.g.:
 // static const String billingList = '/billing';

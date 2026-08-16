@@ -11,6 +11,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
    ProfileState()
   ) {
     on<GetUserEvent>(_onUserRedirectToProfile);
+    on<AddOrganizationEvent>(_onAddOrganization);
   }
   final ProfileRepository profileRepository = GetIt.I<ProfileRepository>();
   _onUserRedirectToProfile (GetUserEvent event ,Emitter<ProfileState> emit  )async{
@@ -30,5 +31,15 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       emit(state.copyWith(isLoading: false));
     }
   }
+  _onAddOrganization(AddOrganizationEvent event , Emitter<ProfileState>emit) async{
+    emit(state.copyWith(isLoading: true));
+    try{
+    final response =  profileRepository.addOrganization(event.organizationRegistration);
 
+    } catch(e){
+      print(' Error in user get $e');
+    }finally{
+      emit(state.copyWith(isLoading: false));
+    }
+  }
 }

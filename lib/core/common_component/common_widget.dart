@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:hisab_kitab/model/dropdownresponse.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 
+import 'device_type.dart';
+
 class LeftPanel extends StatelessWidget {
   final String quote;
   final String subtext;
@@ -778,6 +780,88 @@ class LabelCustomWidget extends StatelessWidget {
         AppSpacing.md.width,
         Expanded(child: widget),
       ],
+    );
+  }
+}
+class SectionHeader extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBg;
+  final String title;
+  final String description;
+
+  const SectionHeader({
+    super.key,
+    required this.icon,
+    required this.iconColor,
+    required this.iconBg,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: iconBg,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: iconColor, size: 22),
+        ),
+        AppSpacing.md.width,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: context.theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              AppSpacing.xs.height,
+              Text(
+                description,
+                style: context.theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+
+class ResponsiveFieldGrid extends StatelessWidget {
+  final List<Widget> children;
+  final int desktopColumns;
+  final double spacing;
+
+  const ResponsiveFieldGrid({
+    super.key,
+    required this.children,
+    this.desktopColumns = 2,
+    this.spacing = 16,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = DeviceType.isMobile(context);
+        final columns = isMobile ? 1 : desktopColumns;
+        final totalSpacing = spacing * (columns - 1);
+        final itemWidth = (constraints.maxWidth - totalSpacing) / columns;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: children
+              .map((child) => SizedBox(width: itemWidth, child: child))
+              .toList(),
+        );
+      },
     );
   }
 }
