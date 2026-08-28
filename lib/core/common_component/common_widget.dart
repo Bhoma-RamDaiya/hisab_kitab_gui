@@ -367,15 +367,16 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: colors.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: colors.shadow,
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),

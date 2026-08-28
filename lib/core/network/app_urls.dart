@@ -16,4 +16,10 @@ class AppUrls {
 // Add new feature endpoint groups below as you build them, e.g.:
 // static const String billingList = '/billing';
 // static const String billingCreate = '/billing/create';
+
+
+// Organizations view
+  static const String getAllOrganisationOfuser  = '/organization/allOrganizations';
+  static String updateOrganisation(int id) => '/organization/$id';
+
 }

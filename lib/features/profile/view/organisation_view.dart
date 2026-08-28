@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
@@ -11,6 +12,7 @@ import 'package:hisab_kitab/features/profile/bloc/profile_state.dart';
 import 'package:hisab_kitab/features/profile/data/organization_registration.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 class OrganisationView extends StatefulWidget {
   OrganisationView({super.key});
 
@@ -20,91 +22,112 @@ class OrganisationView extends StatefulWidget {
 
 class _OrganisationViewState extends State<OrganisationView> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  
+  OrganizationRegistrationResponse? selectedOrg;
+
   final TextEditingController orgNameController = TextEditingController();
-
   final TextEditingController panNumController = TextEditingController();
-
   final TextEditingController gstController = TextEditingController();
-
   final TextEditingController registrationNumController = TextEditingController();
-
   final TextEditingController emailController = TextEditingController();
-
   final TextEditingController mobileNumController = TextEditingController();
-
   final TextEditingController altMobileController = TextEditingController();
-
   final TextEditingController landlineController = TextEditingController();
-
   final TextEditingController websiteController = TextEditingController();
-
   final TextEditingController supportEmailController = TextEditingController();
-
   final TextEditingController addrLine1Controller = TextEditingController();
-
   final TextEditingController addrLine2Controller = TextEditingController();
-
   final TextEditingController cityController = TextEditingController();
-
   final TextEditingController pinCodeController = TextEditingController();
 
-  // final ValueNotifier<String?> orgTypeNotifier = ValueNotifier(null);
+  @override
+  void initState() {
+    super.initState();
+    // Read selected organization if coming from profile list
+    selectedOrg = context.read<ProfileBloc>().state.selectedOrganization;
+    if (selectedOrg != null) {
+      orgNameController.text = selectedOrg!.organizationName ?? '';
+      mobileNumController.text = selectedOrg!.mobileNumber ?? '';
+    }
+  }
+
+  void stopEditing() {
+     context.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    bool isMobileView = true;
-    return BlocBuilder<ProfileBloc, ProfileState>(
-        builder: (context, state) {
+    bool isMobileView = DeviceType.isMobile(context);
+    
+    return BlocConsumer<ProfileBloc, ProfileState>(
+      listener: (context, state) {
+        if (!state.isLoading && state.error != null) {
+           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.error!)));
+        }
+      },
+      builder: (context, state) {
         return AppScaffold(
           appBar: AppBar(
-        // leading: IconButton(onPressed: (){}, icon: Icon(Icons.arrow_back)),
-            title: Text('Organisation Details', style: theme.textTheme.titleMedium,),
+            title: Text(selectedOrg != null ? 'Edit Organization' : 'Add Organization', style: theme.textTheme.titleMedium,),
             actions: [
               AppAnimatedButton(
                 onTap: () {
-context.read<ProfileBloc>().add(AddOrganizationEvent(
-  OrganizationRegistration(
-    organizationName: orgNameController.text,
-   ownerName: 'Ram Dahiya',
-   aadhaarNumber: panNumController.text,
-    panNumber: panNumController.text,
-    address: '${addrLine1Controller.text} ${addrLine2Controller.text} ${cityController.text}',
-      gstNumber: gstController.text,
-    mobileNumber: mobileNumController.text
-  )
-));
+                  if (selectedOrg != null) {
+                    final updatedOrg = selectedOrg!.copyWith(
+                      organizationName: orgNameController.text,
+                      mobileNumber: mobileNumController.text,
+                    );
+                    context.read<ProfileBloc>().add(UpdateOrganizationEvent(updatedOrg));
+                    stopEditing();
+                  } else {
+                    context.read<ProfileBloc>().add(AddOrganizationEvent(
+                      OrganizationRegistration(
+                        organizationName: orgNameController.text,
+                        ownerName: 'Ram Dahiya',
+                        aadhaarNumber: panNumController.text,
+                        panNumber: panNumController.text,
+                        address: '${addrLine1Controller.text} ${addrLine2Controller.text} ${cityController.text}',
+                        gstNumber: gstController.text,
+                        mobileNumber: mobileNumController.text
+                      )
+                    ));
+                    stopEditing();
+                  }
                 },
-                text:
-                 'save Organization',
+                text: 'Save Changes',
               ),
               AppSpacing.sm.width,
               AppAnimatedButton(
-                onTap: () {},
+                onTap: stopEditing,
                 text: 'Cancel',
                 isPrimaryButton: false,
               ),
               AppSpacing.lg.width
             ],
-
           ),
           scaffoldKey: _scaffoldKey,
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                buildOverviewSection(context, isMobileView),
-                AppSpacing.lg.height,
-                buildContactSection(context, isMobileView),
-                AppSpacing.lg.height,
-                buildAddressSection(context, isMobileView),
-                AppSpacing.lg.height,
-                buildBusinessSection(context, isMobileView),
-              ],
-            ),
-          ),
+          body: _buildEditForm(context, isMobileView),
         );
       }
+    );
+  }
+
+  Widget _buildEditForm(BuildContext context, bool isMobileView) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          buildOverviewSection(context, isMobileView),
+          AppSpacing.lg.height,
+          buildContactSection(context, isMobileView),
+          AppSpacing.lg.height,
+          buildAddressSection(context, isMobileView),
+          AppSpacing.lg.height,
+          buildBusinessSection(context, isMobileView),
+        ],
+      ),
     );
   }
 
@@ -115,8 +138,8 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
         children: [
           SectionHeader(
             icon: Icons.apartment,
-            iconColor: AppColors.primary,
-            iconBg: AppColors.primary.withOpacity(0.12),
+            iconColor: context.appColors.primaryAction,
+            iconBg: context.appColors.primaryAction.withValues(alpha: 0.12),
             title: 'Organization Overview',
             description: 'Enter the basic information about your organization',
           ),
@@ -151,7 +174,7 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
           SectionHeader(
             icon: Icons.phone,
             iconColor: AppColors.success,
-            iconBg: AppColors.success.withOpacity(0.12),
+            iconBg: AppColors.success.withValues(alpha: 0.12),
             title: 'Contact Information',
             description: 'Enter the contact details of your organization',
           ),
@@ -186,7 +209,7 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
           SectionHeader(
             icon: Icons.location_on,
             iconColor: AppColors.warning,
-            iconBg: AppColors.warning.withOpacity(0.12),
+            iconBg: AppColors.warning.withValues(alpha: 0.12),
             title: 'Address Information',
             description: 'Enter the address details of your organization',
           ),
@@ -220,8 +243,8 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
         children: [
           SectionHeader(
             icon: Icons.work,
-            iconColor: AppColors.primary,
-            iconBg: AppColors.primary.withOpacity(0.12),
+            iconColor: context.appColors.primaryAction,
+            iconBg: context.appColors.primaryAction.withValues(alpha: 0.12),
             title: 'Business Information',
             description: 'Enter additional business details',
           ),
@@ -239,12 +262,10 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     );
   }
 
-  // ---------- Overview fields ----------
   Widget buildOrgNameField(BuildContext context, bool isMobileView) {
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'Organization Name',
-      // required: true,
       widget: AppTextFieldFormWidget(
         controller: orgNameController,
         isValidator: true,
@@ -256,7 +277,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'GST Number',
-      // required: true,
       widget: AppTextFieldFormWidget(
         controller: gstController,
         isValidator: true,
@@ -268,7 +288,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'PAN Number',
-      // required: true,
       widget: AppTextFieldFormWidget(
         controller: panNumController,
         isValidator: true,
@@ -287,12 +306,10 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     );
   }
 
-  // ---------- Contact fields ----------
   Widget buildEmailField(BuildContext context, bool isMobileView) {
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'Email Address',
-      // required: true,
       widget: AppTextFieldFormWidget(
         controller: emailController,
         isValidator: true,
@@ -304,7 +321,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'Mobile Number',
-      // required: true,
       widget: AppTextFieldFormWidget(
         controller: mobileNumController,
         isValidator: true,
@@ -356,12 +372,10 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     );
   }
 
-  // ---------- Address fields ----------
   Widget buildAddrLine1Field(BuildContext context, bool isMobileView) {
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'Address Line 1',
-      // required: true,
       widget: AppTextFieldFormWidget(
         controller: addrLine1Controller,
         isValidator: true,
@@ -384,7 +398,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'Organization Type',
-      // required: true,
       widget:  AppSearchDropdown(
           hintText: 'Select organization type',
           items: [],
@@ -399,7 +412,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'Status',
-      // required: true,
       widget:  AppSearchDropdown(
           hintText: 'Select status',
           items: [],
@@ -414,7 +426,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'State',
-      // required: true,
       widget: AppSearchDropdown(
           hintText: 'Select state',
           items: [],
@@ -429,7 +440,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'City',
-      // required: true,
       widget: AppTextFieldFormWidget(
         controller: cityController,
         isValidator: true,
@@ -437,11 +447,10 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     );
   }
 
-    Widget buildPinCodeField(BuildContext context, bool isMobileView) {
+  Widget buildPinCodeField(BuildContext context, bool isMobileView) {
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'PinCode',
-      // required: true,
       widget: AppTextFieldFormWidget(
         controller: pinCodeController,
         isValidator: true,
@@ -453,7 +462,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'Country',
-      // required: true,
       widget:  AppSearchDropdown(
           hintText: 'Select country',
           items: [],
@@ -461,7 +469,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
           isValidator: true,
           onChanged: (item) {},
         ),
-
     );
   }
 
@@ -469,7 +476,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'Currency',
-      // required: true,
       widget:  AppSearchDropdown(
           hintText: 'Select currency',
           items: [],
@@ -484,7 +490,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'Financial Year',
-      // required: true,
       widget: AppSearchDropdown(
           hintText: 'Select financial year',
           items: [],
@@ -492,7 +497,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
           isValidator: true,
           onChanged: (item) {},
         ),
-
     );
   }
 
@@ -500,7 +504,6 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
     return LabelCustomWidget(
       isMobileView: isMobileView,
       label: 'Time Zone',
-      // required: true,
       widget: AppSearchDropdown(
           hintText: 'Select time zone',
           items: [],
@@ -509,5 +512,13 @@ context.read<ProfileBloc>().add(AddOrganizationEvent(
           onChanged: (item) {},
         ),
     );
+  }
+}
+
+class OrganizationViewWidget extends StatelessWidget {
+  const OrganizationViewWidget({super.key});
+  @override
+  Widget build(BuildContext context) {
+    throw UnimplementedError();
   }
 }

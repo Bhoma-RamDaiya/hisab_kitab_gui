@@ -10,7 +10,6 @@ import 'package:hisab_kitab/features/profile/bloc/profile_bloc.dart';
 import 'package:hisab_kitab/features/profile/bloc/profile_event.dart';
 import 'package:hisab_kitab/features/profile/bloc/profile_state.dart';
 import 'package:hisab_kitab/features/profile/data/profile_response.dart';
-import 'package:hisab_kitab/features/profile/view/organisation_view.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 
 class ProfileView extends StatefulWidget {
@@ -23,9 +22,9 @@ class ProfileView extends StatefulWidget {
 class _ProfileViewState extends State<ProfileView> {
   @override
   void initState() {
-
-    context.read<ProfileBloc>().add(GetUserEvent());
     super.initState();
+    context.read<ProfileBloc>().add(GetUserEvent());
+    context.read<ProfileBloc>().add(GetAllOrganizationsEvent());
   }
 
   @override
@@ -72,8 +71,12 @@ class _ProfileViewState extends State<ProfileView> {
               ],
             ),
 
-          // AppSpacing.lg.height,
-          // OrganisationView(),
+          AppSpacing.lg.height,
+          BlocBuilder<ProfileBloc, ProfileState>(
+            builder: (context, state) {
+              return _buildOrganizationList(context, state);
+            },
+          ),
           AppSpacing.lg.height,
 
             // --- Footer ---
@@ -234,6 +237,7 @@ class _ProfileViewState extends State<ProfileView> {
                       children: [
                         AppAnimatedButton(
                           onTap: () {
+                            context.read<ProfileBloc>().add(SelectOrganizationEvent(null));
                             context.push(AppRoutes.organization);
                           },
                           icon: Icons.edit_outlined,
@@ -241,7 +245,7 @@ class _ProfileViewState extends State<ProfileView> {
                               ((state.profileModel?.hasOrganization ?? false) ==
                                   false)
                               ? 'Add Organization'
-                              : 'View Organization',
+                              : 'Add Organization',
                         ),
                         AppSpacing.sm.width,
                         AppAnimatedButton(
@@ -437,4 +441,116 @@ class _ProfileViewState extends State<ProfileView> {
       ),
     );
   }
+
+  Widget _buildOrganizationList(BuildContext context, ProfileState state) {
+    if (state.isOrganizationsLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final orgs = state.organizations;
+    if (orgs == null || orgs.isEmpty) {
+      return Center(child: Text("No organizations found.", style: context.theme.textTheme.bodyLarge));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.apartment,
+              color: AppColors.chartBlue,
+              size: 20,
+            ),
+            SizedBox(width: 8),
+            Text(
+              'Organizations',
+              style: context.theme.textTheme.headlineMedium,
+            ),
+          ],
+        ),
+        AppSpacing.md.height,
+        ListView.separated(
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          itemCount: orgs.length,
+          separatorBuilder: (_, __) => AppSpacing.lg.height,
+          itemBuilder: (context, index) {
+            final org = orgs[index];
+            return AppCard(
+              child: Material(
+                color: Colors.transparent,
+                child: ExpansionTile(
+                title: Row(
+                  children: [
+                    Icon(Icons.apartment, color: context.appColors.primaryAction),
+                    AppSpacing.sm.width,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(org.organizationName ?? 'Unknown', style: context.theme.textTheme.titleMedium),
+                          AppSpacing.xs.height,
+                          Row(
+                            children: [
+                              AppBadge(
+                                label: org.status ?? 'Active',
+                                color: AppColors.success.withValues(alpha: 0.12),
+                                textColor: AppColors.success,
+                              ),
+                              AppSpacing.md.width,
+                              Text('Reg: ${org.registrationId ?? '-'}', style: context.theme.textTheme.bodySmall),
+                            ],
+                          )
+                        ],
+                      ),
+                    ),
+                    AppAnimatedButton(
+                      onTap: () {
+                        context.read<ProfileBloc>().add(SelectOrganizationEvent(org));
+                        context.push(AppRoutes.organization);
+                      },
+                      text: "Edit",
+                      icon: Icons.edit,
+                    )
+                  ],
+                ),
+                childrenPadding: const EdgeInsets.all(16.0),
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Contact Information', style: context.theme.textTheme.titleSmall),
+                            AppSpacing.sm.height,
+                            Text('Owner: ${org.ownerName ?? '-'}'),
+                            Text('Mobile: ${org.mobileNumber ?? '-'}'),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Business Information', style: context.theme.textTheme.titleSmall),
+                            AppSpacing.sm.height,
+                            Text('Applicant: ${org.applicantName ?? '-'}'),
+                            Text('Created: ${org.createdAt ?? '-'}'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
 }
