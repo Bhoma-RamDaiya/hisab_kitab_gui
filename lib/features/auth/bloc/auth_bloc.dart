@@ -1,11 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hisab_kitab/core/network/session_manager.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_event.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_state.dart';
 import 'package:hisab_kitab/features/auth/login/repository/auth_repository.dart';
+import 'package:hisab_kitab/features/notifications/bloc/notification_bloc.dart';
+import 'package:hisab_kitab/features/notifications/bloc/notification_event.dart';
+import 'package:hisab_kitab/features/notifications/data/save_device_token_request.dart';
+import 'package:hisab_kitab/features/notifications/service/notification_service.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository authRepository;
+  final NotificationService _notificationService = NotificationService();
   AuthBloc(this.authRepository) : super(AuthInitial()) {
     on<AppStarted>(_onAppStarted);
     on<UserLoggedIn>(_onUserLoggedIn);
@@ -25,6 +31,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     if (session != null) {
       emit(AuthAuthenticated(session));
+      await _notificationService.initialize(GetIt.I<NotificationBloc>());
     } else {
       emit(AuthUnauthenticated());
     }
@@ -38,6 +45,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         .saveSession(event.session);
 
     emit(AuthAuthenticated(event.session));
+    print('========================================================== Auth bloc');
+    await _notificationService.initialize(GetIt.I<NotificationBloc>());
   }
 
   Future<void> _onUserLoggedOut(UserLoggedOut event, Emitter<AuthState> emit) async {

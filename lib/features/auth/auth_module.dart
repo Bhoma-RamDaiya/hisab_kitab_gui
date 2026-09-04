@@ -4,6 +4,8 @@ import 'package:hisab_kitab/core/network/api_client.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_bloc.dart';
 import 'package:hisab_kitab/features/auth/login/bloc/login_bloc.dart';
 import 'package:hisab_kitab/features/auth/login/repository/auth_repository.dart';
+import 'package:hisab_kitab/features/notifications/bloc/notification_bloc.dart';
+import 'package:hisab_kitab/features/notifications/repository/notification_repository.dart';
 
 class AuthModule implements InjectableModule {
   @override
@@ -17,5 +19,12 @@ class AuthModule implements InjectableModule {
     getIt.registerFactory<LoginBloc>(
           () => LoginBloc(getIt<AuthRepository>()),
     );
+    getIt.registerLazySingleton<NotificationRepository>(
+          () => NotificationRepository(getIt<ApiClient>()),
+    );
+    GetIt.I.registerLazySingleton<NotificationBloc>(
+          () => NotificationBloc( repository: GetIt.I<NotificationRepository>()),
+    );
+
   }
 }

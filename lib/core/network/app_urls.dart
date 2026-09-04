@@ -22,4 +22,8 @@ class AppUrls {
   static const String getAllOrganisationOfuser  = '/organization/allOrganizations';
   static String updateOrganisation(int id) => '/organization/$id';
 
+
+  //notification
+  static String saveNotifications = '/notifications/device-token';
+
 }

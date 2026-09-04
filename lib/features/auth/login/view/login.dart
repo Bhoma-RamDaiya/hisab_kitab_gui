@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/core/common_component/responshive_layout.dart';
 import 'package:hisab_kitab/core/common_component/app_dialog.dart';
@@ -23,8 +24,8 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
+    return AppScaffold(
+      // backgroundColor: AppColors.scaffoldBg,
       body: BlocListener<LoginBloc, LoginState>(
         listener: (context, state) {
           if (state.isSuccess && state.session != null) {
@@ -75,6 +76,7 @@ class LoginScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 400),
           child: AppCard(
+
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

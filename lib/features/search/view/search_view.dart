@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
+import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
@@ -15,10 +17,8 @@ class _SearchViewState extends State<SearchView> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Scaffold(
-      backgroundColor: Colors.transparent,
+final theme = Theme.of(context);
+    return AppScaffold(
       body: SingleChildScrollView(
         padding: AppPadding.page(context),
         child: Column(
@@ -29,11 +29,11 @@ class _SearchViewState extends State<SearchView> {
               alignment: Alignment.centerLeft,
               child: Row(
                 children: [
-                  const Text('Search', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                   Text('Search', style: theme.textTheme.titleSmall),
                   Icon(Icons.chevron_right, size: 14, color: Colors.grey.withValues(alpha: 0.5)),
-                  const Text(
+                   Text(
                     'Find Anything',
-                    style: TextStyle(color: Color(0xFF4F46E5), fontSize: 13, fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleMedium,
                   ),
                 ],
               ),
@@ -41,55 +41,26 @@ class _SearchViewState extends State<SearchView> {
             const SizedBox(height: 36),
 
             // --- Large Title ---
-            const Text(
-              'Find Anything',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.5),
-            ),
-            const SizedBox(height: 16),
-
+             Align(
+               alignment: Alignment.topLeft,
+               child: Text(
+                'Find Anything',
+                style: theme.textTheme.titleMedium,
+                           ),
+             ),
+            AppSpacing.md.height,
             // --- Command Search Bar ---
-            Container(
-              width: 640,
-              height: 52,
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF253649) : Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF4F46E5), width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF4F46E5).withOpacity(0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  )
-                ],
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
+           Row(
                 children: [
-                  const Icon(Icons.search, color: Color(0xFF4F46E5), size: 20),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Search workers, users, or invoices...',
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
+                  AppTextFieldFormWidget(
+                    hint: 'Search workers, users, or invoices...',
+                    // prefixIcon:  Icon(Icons.search, color: Color(0xFF4F46E5), size: 20),
+                    backgroundColor: Colors.transparent,
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: isDark ? Colors.white10 : const Color(0xFFF3F4F6),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text('⌘K', style: TextStyle(color: Colors.grey, fontSize: 11, fontWeight: FontWeight.bold)),
-                  ),
+
                 ],
               ),
-            ),
+
 
             const SizedBox(height: 24),
 
@@ -97,15 +68,15 @@ class _SearchViewState extends State<SearchView> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildSearchTab('All Results', isDark),
+                _buildSearchTab('All Results', context),
                 const SizedBox(width: 8),
-                _buildSearchTab('Workers', isDark),
+                _buildSearchTab('Workers', context),
                 const SizedBox(width: 8),
-                _buildSearchTab('Customers', isDark),
+                _buildSearchTab('Customers', context),
                 const SizedBox(width: 8),
-                _buildSearchTab('Invoices', isDark),
+                _buildSearchTab('Invoices', context),
                 const SizedBox(width: 8),
-                _buildSearchTab('Orders', isDark),
+                _buildSearchTab('Orders', context),
               ],
             ),
 
@@ -128,7 +99,7 @@ class _SearchViewState extends State<SearchView> {
                     phone: '+1 (555) 012-3456',
                     site: 'Site: North Refinery',
                     image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150',
-                    isDark: isDark,
+                    // isDark: isDark,
                   ),
                   // Card 2
                   _buildProfileCard(
@@ -141,7 +112,7 @@ class _SearchViewState extends State<SearchView> {
                     site: 'Last Active: 2h ago',
                     image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150',
                     icon: Icons.person_add_rounded,
-                    isDark: isDark,
+                    // isDark: isDark,
                   ),
                   // Card 3: Invoice Card
                   _buildInvoiceCard(
@@ -151,7 +122,7 @@ class _SearchViewState extends State<SearchView> {
                     desc: 'Q1 Infrastructure Maintenance',
                     amount: '\$12,450.00',
                     badge: 'Due in 5 days',
-                    isDark: isDark,
+                    // isDark: isDark,
                   ),
                   // Card 4
                   _buildProfileCard(
@@ -163,7 +134,7 @@ class _SearchViewState extends State<SearchView> {
                     phone: '+1 (555) 234-5678',
                     site: 'Level 4 Certification',
                     image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150',
-                    isDark: isDark,
+                    // isDark: isDark,
                   ),
                   // Card 5: Task Panel Card
                   _buildTaskCard(
@@ -172,7 +143,7 @@ class _SearchViewState extends State<SearchView> {
                     badge: 'High Priority',
                     desc: 'Order #ORD-88291 • Assigned to Marcus Sterling',
                     status: 'In Progress',
-                    isDark: isDark,
+                    // isDark: isDark,
                   ),
                 ],
               ),
@@ -196,24 +167,21 @@ class _SearchViewState extends State<SearchView> {
     );
   }
 
-  Widget _buildSearchTab(String tab, bool isDark) {
+  Widget _buildSearchTab(String tab, BuildContext context) {
+    final theme = Theme.of(context);
     final active = _activeTab == tab;
     return GestureDetector(
       onTap: () => setState(() => _activeTab = tab),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF4F46E5) : (isDark ? Colors.white.withOpacity(0.03) : Colors.white),
+          color: active ? AppColors.chartBlue : theme.cardColor,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: active ? Colors.transparent : Colors.grey.withOpacity(0.2)),
         ),
         child: Text(
           tab,
-          style: TextStyle(
-            color: active ? Colors.white : Colors.grey,
-            fontWeight: active ? FontWeight.bold : FontWeight.w600,
-            fontSize: 12,
-          ),
+          style: theme.textTheme.titleMedium
         ),
       ),
     );
@@ -229,16 +197,15 @@ class _SearchViewState extends State<SearchView> {
     required String site,
     required String image,
     IconData icon = Icons.person_outline_rounded,
-    required bool isDark,
   }) {
-    return Container(
-      width: 300,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
-      ),
+    return AppCard(
+      // width: 300,
+      // padding: const EdgeInsets.all(16),
+      // decoration: BoxDecoration(
+      //   color: isDark ? const Color(0xFF253649) : Colors.white,
+      //   borderRadius: BorderRadius.circular(12),
+      //   border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+      // ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -320,16 +287,16 @@ class _SearchViewState extends State<SearchView> {
     required String desc,
     required String amount,
     required String badge,
-    required bool isDark,
+    // required bool isDark,
   }) {
-    return Container(
-      width: 300,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
-      ),
+    return AppCard(
+      // width: 300,
+      // padding: const EdgeInsets.all(16),
+      // decoration: BoxDecoration(
+      //   color: isDark ? const Color(0xFF253649) : Colors.white,
+      //   borderRadius: BorderRadius.circular(12),
+      //   border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+      // ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -375,16 +342,16 @@ class _SearchViewState extends State<SearchView> {
     required String badge,
     required String desc,
     required String status,
-    required bool isDark,
+    // required bool isDark,
   }) {
-    return Container(
-      width: 480,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF253649) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
-      ),
+    return AppCard(
+      // width: 480,
+      // padding: const EdgeInsets.all(16),
+      // decoration: BoxDecoration(
+      //   color: isDark ? const Color(0xFF253649) : Colors.white,
+      //   borderRadius: BorderRadius.circular(12),
+      //   border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+      // ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

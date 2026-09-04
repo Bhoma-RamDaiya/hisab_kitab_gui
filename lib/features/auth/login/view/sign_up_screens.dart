@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hisab_kitab/core/common_component/app_date_picker.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
+import 'package:hisab_kitab/core/common_component/custom_app_dropdown.dart';
 import 'package:hisab_kitab/core/common_component/responshive_layout.dart';
 import 'package:hisab_kitab/core/constants/drop_down_items.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
@@ -11,7 +12,6 @@ import 'package:hisab_kitab/features/auth/bloc/auth_event.dart';
 import 'package:hisab_kitab/features/auth/login/bloc/login_bloc.dart';
 import 'package:hisab_kitab/features/auth/login/bloc/login_event.dart';
 import 'package:hisab_kitab/features/auth/login/bloc/login_state.dart';
-import 'package:hisab_kitab/model/dropdownresponse.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -64,8 +64,8 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   buildRightPanel(BuildContext context) {
-    return Container(
-      color: AppColors.cardBg,
+
+    return AppCard(
       padding: AppPadding.page(context),
       child: Center(
         child: ConstrainedBox(
@@ -79,7 +79,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   children: [
                     Text(
                       'Get started on Hisabkitab',
-                      style: AppTextStyles.pageTitle,
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -126,7 +126,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           children: [
                             Text(
                               'Date of birth ?',
-                              style: AppTextStyles.sectionTitle,
+                              style: Theme.of(context).textTheme.titleMedium,
                             ),
                             const SizedBox(height: 5),
                             AppDatePicker(
@@ -154,21 +154,15 @@ class _SignupScreenState extends State<SignupScreen> {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Gender ?', style: AppTextStyles.sectionTitle),
+                            Text('Gender ?', style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 10),
                             Row(
                               children: [
                                 Expanded(
-                                  child: AppDropdownCustom<DropDownResponse>(
-                                    // label: "Category",
+                                  child: AppSearchDropdown(
                                     hintText: "Select Category",
-
                                     items: AppDropdownItems.genderList,
-
                                     selectedItem: state.selectedGender,
-
-                                    itemLabel: (item) => item.text ?? '',
-
                                     onChanged: (value) {
                                       context.read<LoginBloc>().add(
                                         OnGenderChange(value),

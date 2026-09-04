@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
 import 'package:hisab_kitab/core/network/session_manager.dart';
+import 'package:hisab_kitab/model/user_session.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
@@ -61,8 +62,8 @@ scaffoldKey: _scaffoldKey,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          const Text(
-                            'Monitoring industrial operations for Oct 24, 2023',
+                           Text(
+                            'Hello ${SessionManager.instance.session?.name} welcome to the Dashboard',
                             style: AppTextStyles.bodySmall,
                           ),
                         ],

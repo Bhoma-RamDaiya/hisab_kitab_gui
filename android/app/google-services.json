@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "692093602181",
+    "project_id": "hisab-kitab-application",
+    "storage_bucket": "hisab-kitab-application.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:692093602181:android:a35c373361171101b6dcec",
+        "android_client_info": {
+          "package_name": "com.example.hisab_kitab"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_ieoSNzQ94FoMWfFb-VfCAfDvnJph9mI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

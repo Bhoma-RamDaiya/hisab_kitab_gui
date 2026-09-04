@@ -44,7 +44,8 @@ class AppDatePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+    final theme = context.theme;
+    final colors = context.appColors;
     return FormField<String>(
 
       validator: (_) {
@@ -73,76 +74,112 @@ class AppDatePicker extends StatelessWidget {
             BorderRadius.circular(8),
 
             child: InputDecorator(
-
               isEmpty: text.isEmpty,
-
+              // decoration: InputDecoration(
+              //
+              //   labelText: hintText,
+              //
+              //   floatingLabelBehavior:
+              //   FloatingLabelBehavior.auto,
+              //
+              //   filled: true,
+              //
+              //   fillColor:
+              //   AppColors.cardBg,
+              //
+              //   contentPadding:
+              //   const EdgeInsets.symmetric(
+              //     horizontal: 12,
+              //     vertical: 14,
+              //   ),
+              //
+              //   suffixIcon: const Icon(
+              //     Icons.calendar_month,
+              //   ),
+              //
+              //   border: OutlineInputBorder(
+              //     borderRadius:
+              //     BorderRadius.circular(8),
+              //   ),
+              //
+              //   enabledBorder:
+              //   OutlineInputBorder(
+              //     borderRadius:
+              //     BorderRadius.circular(8),
+              //
+              //     borderSide: BorderSide(
+              //       color: AppColors.border,
+              //     ),
+              //   ),
+              //
+              //   focusedBorder:
+              //   OutlineInputBorder(
+              //     borderRadius:
+              //     BorderRadius.circular(8),
+              //
+              //     borderSide: BorderSide(
+              //       color: AppColors.primary,
+              //       width: 1.5,
+              //     ),
+              //   ),
+              //
+              //   errorBorder:
+              //   OutlineInputBorder(
+              //     borderRadius:
+              //     BorderRadius.circular(8),
+              //
+              //     borderSide: BorderSide(
+              //       color: AppColors.error,
+              //     ),
+              //   ),
+              //
+              //   errorText: state.errorText,
+              // ),
               decoration: InputDecoration(
-
-                labelText: hintText,
-
-                floatingLabelBehavior:
-                FloatingLabelBehavior.auto,
-
-                filled: true,
-
-                fillColor:
-                AppColors.cardBg,
-
-                contentPadding:
-                const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
-                ),
-
-                suffixIcon: const Icon(
-                  Icons.calendar_month,
-                ),
-
-                border: OutlineInputBorder(
-                  borderRadius:
-                  BorderRadius.circular(8),
-                ),
-
-                enabledBorder:
-                OutlineInputBorder(
-                  borderRadius:
-                  BorderRadius.circular(8),
-
-                  borderSide: BorderSide(
-                    color: AppColors.border,
-                  ),
-                ),
-
-                focusedBorder:
-                OutlineInputBorder(
-                  borderRadius:
-                  BorderRadius.circular(8),
-
-                  borderSide: BorderSide(
-                    color: AppColors.primary,
-                    width: 1.5,
-                  ),
-                ),
-
-                errorBorder:
-                OutlineInputBorder(
-                  borderRadius:
-                  BorderRadius.circular(8),
-
-                  borderSide: BorderSide(
-                    color: AppColors.error,
-                  ),
-                ),
-
-                errorText: state.errorText,
+              floatingLabelBehavior: FloatingLabelBehavior.auto,
+              fillColor: enabled
+                  ? colors.cardSurface
+                  : colors.hoverSurface,
+              hintText: hintText,
+              hintStyle: theme.textTheme.titleSmall?.copyWith(
+                color: colors.textMuted,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: colors.border, width: 1),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: Colors.red, width: 1.5),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: Colors.red, width: 1.5),
               ),
 
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+              ),
+
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
+              ),
+        suffixIcon: const Icon(
+            Icons.calendar_month,
+          ),
+
+            ),
               child: Text(
                 text,
 
                 style: text.isNotEmpty
-                    ? AppTextStyles.body
-                    : AppTextStyles.bodySmall,
+                    ? theme.textTheme.bodyMedium
+                    : theme.textTheme.bodySmall,
               ),
             ),
           ),

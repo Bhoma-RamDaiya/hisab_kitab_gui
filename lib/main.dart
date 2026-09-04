@@ -1,3 +1,5 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -11,12 +13,30 @@ import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_bloc.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_event.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_state.dart';
+import 'package:hisab_kitab/firebase_options.dart';
 
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/theme/theme_bloc.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+
+import 'features/notifications/bloc/notification_bloc.dart';
+
+// Must be a top-level function (outside any class), required by Firebase
+// for handling messages while the app is fully backgrounded/terminated.
+@pragma('vm:entry-point')
+Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
+  // Runs in a separate isolate — keep this lightweight.
+  // If you're only sending "notification" type messages (title/body),
+  // Android/iOS show these automatically and you don't need logic here.
+  // Add logic here only if you send data-only messages that need
+  // custom handling while the app is backgrounded.
+  debugPrint('Background message received: ${message.messageId}');
+}
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform
+  );
   usePathUrlStrategy();
   GoRouter.optionURLReflectsImperativeAPIs = true;
   await setupInjector();
@@ -26,12 +46,15 @@ void main() async {
   // authBloc.add(AppStarted());
   final authBloc = getIt<AuthBloc>();
   authBloc.add(AppStarted());
-
+  final notificationBloc = getIt<NotificationBloc>();
   runApp(
     MultiBlocProvider(
       providers: [
         BlocProvider<AuthBloc>.value(
           value: authBloc,
+        ),
+        BlocProvider<NotificationBloc>.value(
+          value: notificationBloc,
         ),
         BlocProvider(create: (_) => AppDrawerBloc()..add(InitializeDrawer(  userRole:'',
           userName: ''))),

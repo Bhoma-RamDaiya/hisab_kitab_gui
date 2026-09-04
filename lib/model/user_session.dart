@@ -6,6 +6,7 @@ class UserSession  extends Equatable{
   final num userId;
   final String userRole;
   final String userName;
+  final String name;
 
   UserSession({
     required this.accessToken,
@@ -13,6 +14,7 @@ class UserSession  extends Equatable{
     required this.userId,
     required this.userRole,
     required this.userName,
+    required this.name,
   });
 
   Map<String, dynamic> toJson() {
@@ -21,7 +23,8 @@ class UserSession  extends Equatable{
       'refreshToken': refreshToken,
       'userId': userId,
       'userRole': userRole,
-      'userName': userName,
+      'username': userName,
+      'name': name,
     };
   }
 
@@ -33,7 +36,8 @@ class UserSession  extends Equatable{
       refreshToken: json['refreshToken'] ?? '',
       userId: json['userId'] ?? '',
       userRole: json['userRole'] ?? '',
-      userName: json['userName'] ?? '',
+      userName: json['username'] ?? '',
+      name: json['name'] ?? '',
     );
   }
 
@@ -43,6 +47,7 @@ class UserSession  extends Equatable{
     num? userId,
     String? userRole,
     String? userName,
+    String? name,
   }) {
     return UserSession(
       accessToken:
@@ -52,6 +57,7 @@ class UserSession  extends Equatable{
       userId: userId ?? this.userId,
       userRole: userRole ?? this.userRole,
       userName: userName ?? this.userName,
+      name: name ?? this.name,
     );
   }
 
@@ -62,5 +68,6 @@ class UserSession  extends Equatable{
     userId,
     userRole,
     userName,
+    name,
   ];
 }

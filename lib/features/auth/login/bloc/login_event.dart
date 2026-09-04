@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:hisab_kitab/model/dropdownresponse.dart';
+import 'package:hisab_kitab/core/common_component/custom_app_dropdown.dart';
 
 sealed class LoginEvent extends Equatable {
   @override

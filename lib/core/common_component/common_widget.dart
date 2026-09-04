@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hisab_kitab/model/dropdownresponse.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 
+import 'custom_app_dropdown.dart';
 import 'device_type.dart';
 
 class LeftPanel extends StatelessWidget {
