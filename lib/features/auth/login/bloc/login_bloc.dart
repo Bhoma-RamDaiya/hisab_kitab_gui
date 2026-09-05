@@ -33,7 +33,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   Future<void> _onLogin(LoginRequested event, Emitter<LoginState> emit) async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
     try {
-      final session = await authRepository.login(event.email, event.password);
+      final session = await authRepository.login(event.identier, event.password);
       emit(state.copyWith(isLoading: false, isSuccess: true, session: session));
     } catch (e) {
       emit(state.copyWith(isLoading: false, errorMessage: _extractErrorMessage(e)));

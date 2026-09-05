@@ -18,15 +18,15 @@ class AddOrganizationEvent extends ProfileEvent{
 class GetAllOrganizationsEvent extends ProfileEvent {}
 
 class UpdateOrganizationEvent extends ProfileEvent {
-  final OrganizationRegistrationResponse organizationRegistrationResponse;
+  final OrganizationResponse organizationRegistrationResponse;
   const UpdateOrganizationEvent(this.organizationRegistrationResponse);
   @override
   List<Object?> get props => [organizationRegistrationResponse];
 }
 
 class SelectOrganizationEvent extends ProfileEvent {
-  final OrganizationRegistrationResponse? organization;
+  final OrganizationResponse? organization;
   const SelectOrganizationEvent(this.organization);
   @override
   List<Object?> get props => [organization];
-}
+}

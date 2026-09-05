@@ -173,3 +173,101 @@ class OrganizationRegistrationResponse extends Equatable {
     );
   }
 }
+
+
+
+class OrganizationResponse extends Equatable {
+  final int? id;
+  final int? registrationId;
+  final String? organizationName;
+  final String? organizationCode;
+  final String? address;
+  final String? phoneNumber;
+  final String? gstNumber;
+  final String? panNumber;
+  final String? status;
+  final String? mobileNumber;
+
+  const OrganizationResponse({
+    this.id,
+    this.registrationId,
+    this.organizationName,
+    this.organizationCode,
+    this.address,
+    this.phoneNumber,
+    this.gstNumber,
+    this.panNumber,
+    this.status,
+    this.mobileNumber,
+  });
+
+  factory OrganizationResponse.fromJson(Map<String, dynamic> json) {
+    return OrganizationResponse(
+      id: json['id'] as int?,
+      registrationId: json['registrationId'] ,
+      organizationName: json['organizationName'] as String?,
+      organizationCode: json['organizationCode'] as String?,
+      address: json['address'] as String?,
+      phoneNumber: json['phoneNumber'] as String?,
+      gstNumber: json['gstNumber'] as String?,
+      panNumber: json['panNumber'] as String?,
+      status: json['status'] as String?,
+      mobileNumber: json['mobileNumber'] ,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'registrationId': registrationId,
+      'organizationName': organizationName,
+      'organizationCode': organizationCode,
+      'address': address,
+      'phoneNumber': phoneNumber,
+      'gstNumber': gstNumber,
+      'panNumber': panNumber,
+      'status': status,
+      'mobileNumber': mobileNumber,
+    };
+  }
+
+  OrganizationResponse copyWith({
+    int? id,
+    int? registrationId,
+    String? organizationName,
+    String? organizationCode,
+    String? address,
+    String? phoneNumber,
+    String? gstNumber,
+    String? panNumber,
+    String? status,
+    String? mobileNumber,
+  }) {
+    return OrganizationResponse(
+      id: id ?? this.id,
+      registrationId: registrationId ?? this.registrationId,
+      organizationName: organizationName ?? this.organizationName,
+      organizationCode: organizationCode ?? this.organizationCode,
+      address: address ?? this.address,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      gstNumber: gstNumber ?? this.gstNumber,
+      panNumber: panNumber ?? this.panNumber,
+      status: status ?? this.status,
+      mobileNumber: mobileNumber ?? this.mobileNumber,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    id,
+    registrationId,
+    organizationName,
+    organizationCode,
+    address,
+    phoneNumber,
+    gstNumber,
+    panNumber,
+    status,
+    mobileNumber,
+  ];
+}

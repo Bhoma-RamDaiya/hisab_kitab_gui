@@ -7,13 +7,13 @@ sealed class LoginEvent extends Equatable {
 }
 
 class LoginRequested extends LoginEvent {
-  final String email;
+  final String identier;
   final String password;
 
-  LoginRequested(this.email, this.password);
+  LoginRequested(this.identier, this.password);
 
   @override
-  List<Object?> get props => [email, password];
+  List<Object?> get props => [identier, password];
 }
 
 class SignupRequest extends LoginEvent {

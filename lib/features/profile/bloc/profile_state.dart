@@ -5,8 +5,8 @@ import 'package:hisab_kitab/features/profile/data/profile_response.dart';
 class ProfileState extends Equatable {
   final ProfileModel? profileModel;
   final OrganizationRegistration? organizationRegistration;
-  final List<OrganizationRegistrationResponse>? organizations;
-  final OrganizationRegistrationResponse? selectedOrganization;
+  final List<OrganizationResponse>? organizations;
+  final OrganizationResponse? selectedOrganization;
   final bool isLoading;
   final bool isOrganizationsLoading;
   final String? error;
@@ -24,8 +24,8 @@ class ProfileState extends Equatable {
   ProfileState copyWith({
     ProfileModel? profileModel,
     OrganizationRegistration? organizationRegistration,
-    List<OrganizationRegistrationResponse>? organizations,
-    OrganizationRegistrationResponse? selectedOrganization,
+    List<OrganizationResponse>? organizations,
+    OrganizationResponse? selectedOrganization,
     bool? isLoading,
     bool? isOrganizationsLoading,
     String? error,

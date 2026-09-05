@@ -1,24 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
+import 'package:hisab_kitab/features/search/bloc/search_bloc.dart';
+import 'package:hisab_kitab/features/search/bloc/search_event.dart';
+import 'package:hisab_kitab/features/search/bloc/search_state.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 
-class SearchView extends StatefulWidget {
-  const SearchView({super.key});
 
-  @override
-  State<SearchView> createState() => _SearchViewState();
-}
 
-class _SearchViewState extends State<SearchView> {
+class SearchView extends StatelessWidget {
   String _activeTab = 'All Results';
 
+  SearchView({super.key});
   @override
   Widget build(BuildContext context) {
 final theme = Theme.of(context);
     return AppScaffold(
+      appBar: AppBar(),
       body: SingleChildScrollView(
         padding: AppPadding.page(context),
         child: Column(
@@ -56,6 +57,9 @@ final theme = Theme.of(context);
                     hint: 'Search workers, users, or invoices...',
                     // prefixIcon:  Icon(Icons.search, color: Color(0xFF4F46E5), size: 20),
                     backgroundColor: Colors.transparent,
+                    onChanged: (value){
+                      context.read<SearchBloc>().add(SearchQueryChanged(value));
+                    },
                   ),
 
                 ],
@@ -65,19 +69,24 @@ final theme = Theme.of(context);
             const SizedBox(height: 24),
 
             // --- Horizontal Filter Tabs ---
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildSearchTab('All Results', context),
-                const SizedBox(width: 8),
-                _buildSearchTab('Workers', context),
-                const SizedBox(width: 8),
-                _buildSearchTab('Customers', context),
-                const SizedBox(width: 8),
-                _buildSearchTab('Invoices', context),
-                const SizedBox(width: 8),
-                _buildSearchTab('Orders', context),
-              ],
+            BlocBuilder<SearchBloc, SearchState>(
+              buildWhen: (previous, current) => previous.activeTab != current.activeTab,
+              builder: (context, state) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildSearchTab('All Results', context, state.activeTab),
+                    const SizedBox(width: 8),
+                    _buildSearchTab('Workers', context, state.activeTab),
+                    const SizedBox(width: 8),
+                    _buildSearchTab('Customers', context, state.activeTab),
+                    const SizedBox(width: 8),
+                    _buildSearchTab('Invoices', context, state.activeTab),
+                    const SizedBox(width: 8),
+                    _buildSearchTab('Orders', context, state.activeTab),
+                  ],
+                );
+              },
             ),
 
             const SizedBox(height: 36),
@@ -167,11 +176,11 @@ final theme = Theme.of(context);
     );
   }
 
-  Widget _buildSearchTab(String tab, BuildContext context) {
+  Widget _buildSearchTab(String tab, BuildContext context, String activeTab) {
     final theme = Theme.of(context);
-    final active = _activeTab == tab;
+    final active = activeTab == tab;
     return GestureDetector(
-      onTap: () => setState(() => _activeTab = tab),
+      onTap: () =>context.read<SearchBloc>().add(SearchTabChanged(tab)),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
@@ -199,13 +208,6 @@ final theme = Theme.of(context);
     IconData icon = Icons.person_outline_rounded,
   }) {
     return AppCard(
-      // width: 300,
-      // padding: const EdgeInsets.all(16),
-      // decoration: BoxDecoration(
-      //   color: isDark ? const Color(0xFF253649) : Colors.white,
-      //   borderRadius: BorderRadius.circular(12),
-      //   border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
-      // ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -290,13 +292,6 @@ final theme = Theme.of(context);
     // required bool isDark,
   }) {
     return AppCard(
-      // width: 300,
-      // padding: const EdgeInsets.all(16),
-      // decoration: BoxDecoration(
-      //   color: isDark ? const Color(0xFF253649) : Colors.white,
-      //   borderRadius: BorderRadius.circular(12),
-      //   border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
-      // ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -345,13 +340,6 @@ final theme = Theme.of(context);
     // required bool isDark,
   }) {
     return AppCard(
-      // width: 480,
-      // padding: const EdgeInsets.all(16),
-      // decoration: BoxDecoration(
-      //   color: isDark ? const Color(0xFF253649) : Colors.white,
-      //   borderRadius: BorderRadius.circular(12),
-      //   border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
-      // ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

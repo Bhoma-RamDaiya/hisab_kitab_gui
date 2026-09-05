@@ -23,7 +23,7 @@ class OrganisationView extends StatefulWidget {
 class _OrganisationViewState extends State<OrganisationView> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   
-  OrganizationRegistrationResponse? selectedOrg;
+  OrganizationResponse? selectedOrg;
 
   final TextEditingController orgNameController = TextEditingController();
   final TextEditingController panNumController = TextEditingController();

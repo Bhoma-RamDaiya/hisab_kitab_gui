@@ -21,6 +21,16 @@ class LoginScreen extends StatelessWidget {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  void _submitLogin(BuildContext context) {
+    if (formKey.currentState?.validate() ?? false) {
+      context.read<LoginBloc>().add(
+        LoginRequested(
+          _emailController.text.trim(),
+          _passwordController.text.trim(),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,9 +138,10 @@ class LoginScreen extends StatelessWidget {
                         hint: 'Email or phone no or user name',
                         controller: _emailController,
                         prefixIcon: const Icon(Icons.account_circle),
-                        keyboardType: TextInputType.emailAddress,
+                        // keyboardType: TextInputType.emailAddress,
                         isValidator: true,
                         validationMessage: 'Please enter your username or email',
+                        textInputAction: TextInputAction.next,
                       ),
                       const SizedBox(height: 16),
                       BlocBuilder<LoginBloc, LoginState>(
@@ -142,6 +153,8 @@ class LoginScreen extends StatelessWidget {
                             prefixIcon: const Icon(Icons.lock_outline_rounded),
                             isValidator: true,
                             validationMessage: 'Please enter your password',
+                            textInputAction: TextInputAction.done,
+                           onSubmitted: (_) => _submitLogin(context),
                           );
                         },
                       ),
@@ -170,16 +183,7 @@ class LoginScreen extends StatelessWidget {
                       child: ElevatedButton(
                         onPressed: state.isLoading
                             ? null
-                            : () {
-                                if (formKey.currentState?.validate() ?? false) {
-                                  context.read<LoginBloc>().add(
-                                    LoginRequested(
-                                      _emailController.text.trim(),
-                                      _passwordController.text.trim(),
-                                    ),
-                                  );
-                                }
-                              },
+                            : () => _submitLogin(context),
                         child: state.isLoading
                             ? const SizedBox(
                                 width: 18,

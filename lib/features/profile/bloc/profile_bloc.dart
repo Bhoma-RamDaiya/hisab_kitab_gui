@@ -51,7 +51,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     try {
       final response = await profileRepository.getAllOrganizations();
       if (response != null) {
-        final organizations = response.map((e) => OrganizationRegistrationResponse.fromJson(e as Map<String, dynamic>)).toList();
+        final organizations = response.map((e) => OrganizationResponse.fromJson(e as Map<String, dynamic>)).toList();
         emit(state.copyWith(organizations: organizations, isOrganizationsLoading: false));
       } else {
         emit(state.copyWith(isOrganizationsLoading: false));

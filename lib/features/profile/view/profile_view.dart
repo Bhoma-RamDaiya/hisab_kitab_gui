@@ -498,7 +498,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 textColor: AppColors.success,
                               ),
                               AppSpacing.md.width,
-                              Text('Reg: ${org.registrationId ?? '-'}', style: context.theme.textTheme.bodySmall),
+                              Text('Reg: ${org.id ?? '-'}', style: context.theme.textTheme.bodySmall),
                             ],
                           )
                         ],
@@ -525,8 +525,8 @@ class _ProfileViewState extends State<ProfileView> {
                           children: [
                             Text('Contact Information', style: context.theme.textTheme.titleSmall),
                             AppSpacing.sm.height,
-                            Text('Owner: ${org.ownerName ?? '-'}'),
-                            Text('Mobile: ${org.mobileNumber ?? '-'}'),
+                            Text('Owner: ${org.organizationName ?? '-'}'),
+                            Text('Mobile: ${org.phoneNumber ?? '-'}'),
                           ],
                         ),
                       ),
@@ -536,8 +536,8 @@ class _ProfileViewState extends State<ProfileView> {
                           children: [
                             Text('Business Information', style: context.theme.textTheme.titleSmall),
                             AppSpacing.sm.height,
-                            Text('Applicant: ${org.applicantName ?? '-'}'),
-                            Text('Created: ${org.createdAt ?? '-'}'),
+                            Text('Applicant: ${org.organizationName ?? '-'}'),
+                            Text('Created: ${org.organizationName ?? '-'}'),
                           ],
                         ),
                       ),

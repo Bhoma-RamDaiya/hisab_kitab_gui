@@ -20,6 +20,7 @@ import 'package:hisab_kitab/features/profile/bloc/profile_bloc.dart';
 import 'package:hisab_kitab/features/profile/view/organisation_view.dart';
 import 'package:hisab_kitab/features/profile/view/profile_view.dart';
 import 'package:hisab_kitab/features/reports/view/reports_view.dart';
+import 'package:hisab_kitab/features/search/bloc/search_bloc.dart';
 import 'package:hisab_kitab/features/search/view/search_view.dart';
 import 'package:hisab_kitab/features/settings/view/settings_view.dart';
 import 'package:hisab_kitab/features/splash/splash_screen.dart';
@@ -109,7 +110,10 @@ final List<RouteBase> appRoutes = [
         path: AppRoutes.search,
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
-          child: const SearchView(),
+          child:  RouteBinding<SearchBloc>(
+              bloc: () => getIt<SearchBloc>(),
+              child: SearchView()
+          ),
           transitionsBuilder: _fadeTransition,
         ),
       ),

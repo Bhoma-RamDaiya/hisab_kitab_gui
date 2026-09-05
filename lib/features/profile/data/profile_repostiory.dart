@@ -21,7 +21,7 @@ class ProfileRepository {
     return response.data['data'];
   }
 
-  Future<Map<String, dynamic>?> updateOrganization(OrganizationRegistrationResponse org) async {
+  Future<Map<String, dynamic>?> updateOrganization(OrganizationResponse org) async {
     if (org.registrationId == null) throw Exception("Registration ID is required");
     final response = await apiClient.put(AppUrls.updateOrganisation(org.registrationId!), data: org.toJson());
     return response.data['data'];

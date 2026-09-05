@@ -26,4 +26,12 @@ class AppUrls {
   //notification
   static String saveNotifications = '/notifications/device-token';
 
+  // Search users & organization
+  static String searchAllUserSAndOrg = '/users/search/users';
+  //country and state API
+  static String country = '/master/api/countries';
+  static String states = '/master/api/country/states';
+
+
+
 }
