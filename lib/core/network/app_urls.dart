@@ -11,7 +11,7 @@ class AppUrls {
   static const String addOrganization = '/organization/organization_registration';
   static const String getAllRegisterOrganization = '/organization/get_organization_registration';
   static const String approveRegisteredOrg = '/organization/approve_registered_org';
-  static const String rejectRegisteredOrg = '/organization/approve_registered_org';
+  static const String rejectRegisteredOrg = '/organization/reject_registered_org';
 
 // Add new feature endpoint groups below as you build them, e.g.:
 // static const String billingList = '/billing';

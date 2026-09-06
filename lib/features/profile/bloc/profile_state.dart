@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:hisab_kitab/core/common_component/custom_app_dropdown.dart';
 import 'package:hisab_kitab/features/profile/data/organization_registration.dart';
 import 'package:hisab_kitab/features/profile/data/profile_response.dart';
 
@@ -10,7 +11,8 @@ class ProfileState extends Equatable {
   final bool isLoading;
   final bool isOrganizationsLoading;
   final String? error;
-
+final DropDownResponse ? selectedCountry;
+final DropDownResponse ? selectedState;
   const ProfileState({
     this.profileModel,
     this.organizationRegistration,
@@ -19,6 +21,8 @@ class ProfileState extends Equatable {
     this.isLoading = false,
     this.isOrganizationsLoading = false,
     this.error,
+    this.selectedCountry,
+    this.selectedState,
   });
 
   ProfileState copyWith({
@@ -29,6 +33,8 @@ class ProfileState extends Equatable {
     bool? isLoading,
     bool? isOrganizationsLoading,
     String? error,
+    DropDownResponse? selectedCountry,
+    DropDownResponse? selectedState,
   }) {
     return ProfileState(
       profileModel: profileModel ?? this.profileModel,
@@ -38,6 +44,8 @@ class ProfileState extends Equatable {
       isLoading: isLoading ?? this.isLoading,
       isOrganizationsLoading: isOrganizationsLoading ?? this.isOrganizationsLoading,
       error: error,
+      selectedCountry: selectedCountry??this.selectedCountry,
+      selectedState: selectedState??this.selectedState,
     );
   }
 
@@ -50,5 +58,7 @@ class ProfileState extends Equatable {
     isLoading,
     isOrganizationsLoading,
     error,
+    selectedCountry,
+    selectedState,
   ];
 }

@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hisab_kitab/features/auth/auth_module.dart';
 import 'package:hisab_kitab/features/billing/billing_module.dart';
 import 'package:hisab_kitab/features/dashboard/dashboard_module.dart';
+import 'package:hisab_kitab/features/location/location_module.dart';
 import 'package:hisab_kitab/features/profile/profile_module.dart';
 import 'package:hisab_kitab/features/search/search_module.dart';
 
@@ -20,7 +21,8 @@ final List<InjectableModule> _modules = [
   BillingModule(),
   ProfileModule(),
   // WorkersModule(),
-  SearchModule()
+  SearchModule(),
+  LocationModule(),
 ];
 
 Future<void> setupInjector() async {

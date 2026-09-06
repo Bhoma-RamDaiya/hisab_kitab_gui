@@ -4,14 +4,43 @@ import 'package:hisab_kitab/theme/theme.dart';
 class DropDownResponse {
   final String? text;
   final int? value;
+  final String? tag;
+  final int? parentId;
 
   const DropDownResponse({
     this.text,
     this.value,
+    this.tag,
+    this.parentId,
   });
 
-  @override
-  String toString() => text ?? '';
+  factory DropDownResponse.fromJson(Map<String, dynamic> json) {
+    return DropDownResponse(
+      text: json['text'] as String?,
+      value: json['value'] as int?,
+      tag: json['tag'] as String?,
+      parentId: json['parentId'] as int?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'text': text,
+      'value': value,
+      'tag': tag,
+      'parentId': parentId,
+    };
+  }
+  static List<DropDownResponse> fromdecodedJsonList(List<dynamic>jsonList){
+    return jsonList.map((item){
+      return DropDownResponse(
+        value: item['value'],
+        text: item['text'],
+        parentId: item['parentId'],
+        tag: item['gstCode']
+      );
+    }).toList();
+  }
 }
 
 class AppSearchDropdown extends StatefulWidget {
@@ -290,8 +319,10 @@ class _AppSearchDropdownState extends State<AppSearchDropdown> {
   //   );
   // }
   @override
+  @override
   void dispose() {
-    _removeOverlay();
+    _overlayEntry?.remove();
+    _overlayEntry = null;
     _controller.dispose();
     _focusNode.removeListener(_handleFocusChange);
     _focusNode.dispose();

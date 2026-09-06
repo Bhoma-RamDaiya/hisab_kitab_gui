@@ -8,7 +8,13 @@ class OrganizationRegistration extends Equatable {
   String? aadhaarNumber;
   String? mobileNumber;
   String? address;
-
+  String? alterEmail;
+  String? alterMobileNumber;
+  String? website;
+  String? city;
+  String? email;
+  int? stateId;
+  int? countryId;
 
   OrganizationRegistration({
     this.organizationName,
@@ -18,7 +24,13 @@ class OrganizationRegistration extends Equatable {
     this.aadhaarNumber,
     this.mobileNumber,
     this.address,
-
+    this.alterEmail,
+    this.alterMobileNumber,
+    this.website,
+    this.city,
+    this.stateId,
+    this.countryId,
+    this.email,
   });
 
   factory OrganizationRegistration.fromJson(Map<String, dynamic> json) {
@@ -30,7 +42,13 @@ class OrganizationRegistration extends Equatable {
       aadhaarNumber: json['aadhaarNumber'] as String?,
       mobileNumber: json['mobileNumber'] as String?,
       address: json['address'] as String?,
-
+      alterEmail: json['alterEmail'] as String?,
+      alterMobileNumber: json['alterMobileNumber'] as String?,
+      website: json['website'] as String?,
+      city: json['city'] as String?,
+      stateId: json['stateId'] as int?,
+      countryId: json['countryId'] as int?,
+      email: json['email'] as String?,
     );
   }
 
@@ -43,6 +61,13 @@ class OrganizationRegistration extends Equatable {
       'aadhaarNumber': aadhaarNumber,
       'mobileNumber': mobileNumber,
       'address': address,
+      'alterEmail': alterEmail,
+      'alterMobileNumber': alterMobileNumber,
+      'website': website,
+      'city': city,
+      'stateId': stateId,
+      'countryId': countryId,
+      'email': email,
     };
   }
 
@@ -55,8 +80,15 @@ class OrganizationRegistration extends Equatable {
     aadhaarNumber,
     mobileNumber,
     address,
-
+    alterEmail,
+    alterMobileNumber,
+    website,
+    city,
+    stateId,
+    countryId,
+    email,
   ];
+
   OrganizationRegistration copyWith({
     String? organizationName,
     String? ownerName,
@@ -65,7 +97,13 @@ class OrganizationRegistration extends Equatable {
     String? aadhaarNumber,
     String? mobileNumber,
     String? address,
-
+    String? alterEmail,
+    String? alterMobileNumber,
+    String? website,
+    String? city,
+    int? stateId,
+    int? countryId,
+    String? email,
   }) {
     return OrganizationRegistration(
       organizationName: organizationName ?? this.organizationName,
@@ -75,7 +113,13 @@ class OrganizationRegistration extends Equatable {
       aadhaarNumber: aadhaarNumber ?? this.aadhaarNumber,
       mobileNumber: mobileNumber ?? this.mobileNumber,
       address: address ?? this.address,
-
+      alterEmail: alterEmail ?? this.alterEmail,
+      alterMobileNumber: alterMobileNumber ?? this.alterMobileNumber,
+      website: website ?? this.website,
+      city: city ?? this.city,
+      stateId: stateId ?? this.stateId,
+      countryId: countryId ?? this.countryId,
+      email: email ?? this.email,
     );
   }
 }

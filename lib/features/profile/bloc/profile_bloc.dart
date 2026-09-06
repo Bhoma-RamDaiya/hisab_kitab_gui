@@ -16,6 +16,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<GetAllOrganizationsEvent>(_onGetAllOrganizations);
     on<UpdateOrganizationEvent>(_onUpdateOrganization);
     on<SelectOrganizationEvent>(_onSelectOrganization);
+    on<OnStateChanged>(_onStateChanged);
+    on<OnCountryChanged>(_onCountryChanged);
   }
   
   void _onSelectOrganization(SelectOrganizationEvent event, Emitter<ProfileState> emit) {
@@ -71,5 +73,10 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       print(' Error in update organization: $e');
       emit(state.copyWith(isLoading: false, error: e.toString()));
     }
+  }
+  _onCountryChanged(OnCountryChanged event, Emitter<ProfileState> emit) async {
+    emit(state.copyWith(selectedCountry: event.selectedCountry));
+  } _onStateChanged(OnStateChanged event, Emitter<ProfileState> emit) async {
+    emit(state.copyWith(selectedState: event.selectedState));
   }
 }

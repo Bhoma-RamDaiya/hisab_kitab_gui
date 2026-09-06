@@ -3,15 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
+import 'package:hisab_kitab/core/common_component/app_utility/app_validators.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/core/common_component/custom_app_dropdown.dart';
 import 'package:hisab_kitab/core/common_component/device_type.dart';
+import 'package:hisab_kitab/core/di/injector.dart';
+import 'package:hisab_kitab/features/location/bloc/location_bloc.dart';
+import 'package:hisab_kitab/features/location/bloc/location_event.dart';
+import 'package:hisab_kitab/features/location/bloc/location_state.dart';
 import 'package:hisab_kitab/features/profile/bloc/profile_bloc.dart';
 import 'package:hisab_kitab/features/profile/bloc/profile_event.dart';
 import 'package:hisab_kitab/features/profile/bloc/profile_state.dart';
 import 'package:hisab_kitab/features/profile/data/organization_registration.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:collection/collection.dart';
 
 class OrganisationView extends StatefulWidget {
   OrganisationView({super.key});
@@ -22,9 +28,8 @@ class OrganisationView extends StatefulWidget {
 
 class _OrganisationViewState extends State<OrganisationView> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   OrganizationResponse? selectedOrg;
-
   final TextEditingController orgNameController = TextEditingController();
   final TextEditingController panNumController = TextEditingController();
   final TextEditingController gstController = TextEditingController();
@@ -39,7 +44,7 @@ class _OrganisationViewState extends State<OrganisationView> {
   final TextEditingController addrLine2Controller = TextEditingController();
   final TextEditingController cityController = TextEditingController();
   final TextEditingController pinCodeController = TextEditingController();
-
+  late final LocationBloc _locationBloc;
   @override
   void initState() {
     super.initState();
@@ -49,84 +54,121 @@ class _OrganisationViewState extends State<OrganisationView> {
       orgNameController.text = selectedOrg!.organizationName ?? '';
       mobileNumController.text = selectedOrg!.mobileNumber ?? '';
     }
+
+    _locationBloc = getIt<LocationBloc>();
+    _locationBloc.add(CountryEvent()); //
   }
 
   void stopEditing() {
      context.pop();
   }
-
+  @override
+  void dispose() {
+    orgNameController.dispose();
+    panNumController.dispose();
+    gstController.dispose();
+    registrationNumController.dispose();
+    emailController.dispose();
+    mobileNumController.dispose();
+    altMobileController.dispose();
+    landlineController.dispose();
+    websiteController.dispose();
+    supportEmailController.dispose();
+    addrLine1Controller.dispose();
+    addrLine2Controller.dispose();
+    cityController.dispose();
+    pinCodeController.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     bool isMobileView = DeviceType.isMobile(context);
     
-    return BlocConsumer<ProfileBloc, ProfileState>(
-      listener: (context, state) {
-        if (!state.isLoading && state.error != null) {
-           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.error!)));
-        }
-      },
-      builder: (context, state) {
-        return AppScaffold(
-          appBar: AppBar(
-            title: Text(selectedOrg != null ? 'Edit Organization' : 'Add Organization', style: theme.textTheme.titleMedium,),
-            actions: [
-              AppAnimatedButton(
-                onTap: () {
-                  if (selectedOrg != null) {
-                    final updatedOrg = selectedOrg!.copyWith(
-                      organizationName: orgNameController.text,
-                      mobileNumber: mobileNumController.text,
-                    );
-                    context.read<ProfileBloc>().add(UpdateOrganizationEvent(updatedOrg));
-                    stopEditing();
-                  } else {
-                    context.read<ProfileBloc>().add(AddOrganizationEvent(
-                      OrganizationRegistration(
+    return BlocProvider.value(
+      value: _locationBloc,
+        // ..add(ClearStates()),
+      child: BlocConsumer<ProfileBloc, ProfileState>(
+        listener: (context, state) {
+          if (!state.isLoading && state.error != null) {
+             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.error!)));
+          }
+        },
+        builder: (context, state) {
+          return AppScaffold(
+            appBar: AppBar(
+              title: Text(selectedOrg != null ? 'Edit Organization' : 'Add Organization', style: theme.textTheme.titleMedium,),
+              actions: [
+                AppAnimatedButton(
+                  onTap: () {
+                    if (selectedOrg != null) {
+                      final updatedOrg = selectedOrg!.copyWith(
                         organizationName: orgNameController.text,
-                        ownerName: 'Ram Dahiya',
-                        aadhaarNumber: panNumController.text,
-                        panNumber: panNumController.text,
-                        address: '${addrLine1Controller.text} ${addrLine2Controller.text} ${cityController.text}',
-                        gstNumber: gstController.text,
-                        mobileNumber: mobileNumController.text
-                      )
-                    ));
-                    stopEditing();
-                  }
-                },
-                text: 'Save Changes',
-              ),
-              AppSpacing.sm.width,
-              AppAnimatedButton(
-                onTap: stopEditing,
-                text: 'Cancel',
-                isPrimaryButton: false,
-              ),
-              AppSpacing.lg.width
-            ],
-          ),
-          scaffoldKey: _scaffoldKey,
-          body: _buildEditForm(context, isMobileView),
-        );
-      }
+                        mobileNumber: mobileNumController.text,
+                      );
+                      context.read<ProfileBloc>().add(UpdateOrganizationEvent(updatedOrg));
+                      stopEditing();
+                    } else {
+                      if (formKey.currentState?.validate() ?? false)  {
+                        context.read<ProfileBloc>().add(AddOrganizationEvent(
+                            OrganizationRegistration(
+                              organizationName: orgNameController.text,
+                              ownerName: 'Ram Dahiya',
+                              aadhaarNumber: panNumController.text,
+                              panNumber: panNumController.text,
+                              address: '${addrLine1Controller
+                                  .text} ${addrLine2Controller.text} ',
+                              gstNumber: gstController.text,
+                              mobileNumber: mobileNumController.text,
+                              city: cityController.text,
+                              alterMobileNumber: altMobileController.text,
+                              alterEmail: supportEmailController.text,
+                              stateId: state.selectedState?.value,
+                              countryId: state.selectedCountry?.value,
+                              email : emailController.text,
+                            )
+                        ));
+                        stopEditing();
+                      }
+                    }
+                  },
+                  text: 'Save Changes',
+                ),
+                AppSpacing.sm.width,
+                AppAnimatedButton(
+                  onTap: stopEditing,
+                  text: 'Cancel',
+                  isPrimaryButton: false,
+                ),
+                AppSpacing.lg.width
+              ],
+            ),
+            scaffoldKey: _scaffoldKey,
+            body: _buildEditForm(context, isMobileView),
+          );
+        }
+      ),
     );
   }
 
   Widget _buildEditForm(BuildContext context, bool isMobileView) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          buildOverviewSection(context, isMobileView),
-          AppSpacing.lg.height,
-          buildContactSection(context, isMobileView),
-          AppSpacing.lg.height,
-          buildAddressSection(context, isMobileView),
-          AppSpacing.lg.height,
-          buildBusinessSection(context, isMobileView),
-        ],
+      child: Form(
+        key: formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            buildOverviewSection(context, isMobileView),
+            AppSpacing.lg.height,
+            buildContactSection(context, isMobileView),
+            AppSpacing.lg.height,
+            buildAddressSection(context, isMobileView),
+            // As of now not needed will think in future
+            // AppSpacing.lg.height,
+            // buildBusinessSection(context, isMobileView),
+          ],
+        ),
       ),
     );
   }
@@ -148,19 +190,22 @@ class _OrganisationViewState extends State<OrganisationView> {
             desktopColumns: 2,
             children: [
               buildOrgNameField(context, isMobileView),
-              buildOrgTypeField(context, isMobileView),
-            ],
-          ),
-          AppSpacing.md.height,
-          ResponsiveFieldGrid(
-            desktopColumns: 4,
-            children: [
+              // commented currenty will think in future
+              // buildOrgTypeField(context, isMobileView),
               buildGstField(context, isMobileView),
               buildPanNumField(context, isMobileView),
-              buildRegistrationNumField(context, isMobileView),
-              buildStatusField(context, isMobileView),
             ],
           ),
+          // AppSpacing.md.height,
+          // ResponsiveFieldGrid(
+          //   desktopColumns: 4,
+          //   children: [
+          //
+          //
+          //     buildRegistrationNumField(context, isMobileView),
+          //     buildStatusField(context, isMobileView),
+          //   ],
+          // ),
         ],
       ),
     );
@@ -191,7 +236,8 @@ class _OrganisationViewState extends State<OrganisationView> {
           ResponsiveFieldGrid(
             desktopColumns: 3,
             children: [
-              buildLandlineField(context, isMobileView),
+              //not needed as of now and in future as well
+              // buildLandlineField(context, isMobileView),
               buildWebsiteField(context, isMobileView),
               buildSupportEmailField(context, isMobileView),
             ],
@@ -280,6 +326,7 @@ class _OrganisationViewState extends State<OrganisationView> {
       widget: AppTextFieldFormWidget(
         controller: gstController,
         isValidator: true,
+        customValidator:(value) =>AppValidators.gst(value),
       ),
     );
   }
@@ -291,6 +338,7 @@ class _OrganisationViewState extends State<OrganisationView> {
       widget: AppTextFieldFormWidget(
         controller: panNumController,
         isValidator: true,
+        customValidator:(value) =>AppValidators.pan(value),
       ),
     );
   }
@@ -313,6 +361,7 @@ class _OrganisationViewState extends State<OrganisationView> {
       widget: AppTextFieldFormWidget(
         controller: emailController,
         isValidator: true,
+        customValidator:(value) =>AppValidators.email(value),
       ),
     );
   }
@@ -324,6 +373,7 @@ class _OrganisationViewState extends State<OrganisationView> {
       widget: AppTextFieldFormWidget(
         controller: mobileNumController,
         isValidator: true,
+        customValidator:(value) =>AppValidators.phone(value),
       ),
     );
   }
@@ -335,6 +385,7 @@ class _OrganisationViewState extends State<OrganisationView> {
       widget: AppTextFieldFormWidget(
         controller: altMobileController,
         isValidator: false,
+        customValidator:(value) =>AppValidators.phone(value),
       ),
     );
   }
@@ -357,6 +408,7 @@ class _OrganisationViewState extends State<OrganisationView> {
       widget: AppTextFieldFormWidget(
         controller: websiteController,
         isValidator: false,
+        customValidator:(value) =>AppValidators.websiteOptional(value),
       ),
     );
   }
@@ -364,7 +416,7 @@ class _OrganisationViewState extends State<OrganisationView> {
   Widget buildSupportEmailField(BuildContext context, bool isMobileView) {
     return LabelCustomWidget(
       isMobileView: isMobileView,
-      label: 'Support Email',
+      label: 'Alternate Email',
       widget: AppTextFieldFormWidget(
         controller: supportEmailController,
         isValidator: false,
@@ -423,16 +475,23 @@ class _OrganisationViewState extends State<OrganisationView> {
   }
 
   Widget buildStateField(BuildContext context, bool isMobileView) {
-    return LabelCustomWidget(
-      isMobileView: isMobileView,
-      label: 'State',
-      widget: AppSearchDropdown(
-          hintText: 'Select state',
-          items: [],
-          selectedItem: DropDownResponse(),
-          isValidator: true,
-          onChanged: (item){},
-        ),
+    return BlocBuilder<LocationBloc,LocationState>(
+      builder: (context , locationState) {
+        return LabelCustomWidget(
+          isMobileView: isMobileView,
+          label: 'State',
+          widget: AppSearchDropdown(
+              hintText: 'Select state',
+              items: locationState.states,
+              selectedItem: context.watch<ProfileBloc>().state.selectedState,
+              isValidator: true,
+              onChanged: (value){
+                final selectedState = locationState.states.firstWhereOrNull((e)=>e.value== value?.value);
+                context.read<ProfileBloc>().add(OnStateChanged(selectedState));
+              },
+            ),
+        );
+      }
     );
   }
 
@@ -459,16 +518,28 @@ class _OrganisationViewState extends State<OrganisationView> {
   }
 
   Widget buildCountryField(BuildContext context, bool isMobileView) {
-    return LabelCustomWidget(
-      isMobileView: isMobileView,
-      label: 'Country',
-      widget:  AppSearchDropdown(
-          hintText: 'Select country',
-          items: [],
-          selectedItem: DropDownResponse(),
-          isValidator: true,
-          onChanged: (item) {},
-        ),
+    return BlocBuilder<LocationBloc, LocationState>(
+        builder: (context, locationState) {
+        return LabelCustomWidget(
+          isMobileView: isMobileView,
+          label: 'Country',
+          widget:  AppSearchDropdown(
+              hintText: 'Select country',
+              items: locationState.countries,
+              selectedItem: context.watch<ProfileBloc>().state.selectedCountry,
+              isValidator: true,
+              onChanged: (value) {
+                final selectedCountry = locationState.countries
+                    .firstWhereOrNull((s) => s.value == value?.value);
+                if(selectedCountry != null){
+                  context.read<LocationBloc>().add(
+                      StateEvent(selectedCountry.value));
+                }
+                context.read<ProfileBloc>().add(OnCountryChanged(selectedCountry));
+              },
+            ),
+        );
+      }
     );
   }
 
