@@ -1,10 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:hisab_kitab/features/profile/data/organization_registration.dart';
+import 'package:hisab_kitab/features/search/data/search_entity.dart';
 
 class SearchState extends Equatable {
   final String activeTab;
   final bool isLoading;
-  final List<OrganizationResponse> results; // replace `dynamic` with your actual result model later
+  final List<SearchEntity> results;
   final String? error;
 
   const SearchState({
@@ -17,7 +18,7 @@ class SearchState extends Equatable {
   SearchState copyWith({
     String? activeTab,
     bool? isLoading,
-    List<OrganizationResponse>? results,
+    List<SearchEntity>? results,
     String? error,
   }) {
     return SearchState(

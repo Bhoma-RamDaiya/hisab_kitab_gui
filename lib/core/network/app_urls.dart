@@ -32,6 +32,6 @@ class AppUrls {
   static String country = '/master/api/countries';
   static String states = '/master/api/country/states';
 
-
-
+// request s
+  static String sendRequest = '/membership-requests/send-request';
 }

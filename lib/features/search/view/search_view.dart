@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
+import 'package:hisab_kitab/features/membership_request/bloc/membership_request_bloc.dart';
+import 'package:hisab_kitab/features/membership_request/bloc/membership_request_event.dart';
+import 'package:hisab_kitab/features/organization/bloc/organization_bloc.dart';
 import 'package:hisab_kitab/features/search/bloc/search_bloc.dart';
 import 'package:hisab_kitab/features/search/bloc/search_event.dart';
 import 'package:hisab_kitab/features/search/bloc/search_state.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
-
+import 'package:get_it/get_it.dart';
 
 
 class SearchView extends StatelessWidget {
-  String _activeTab = 'All Results';
+
 
   SearchView({super.key});
   @override
@@ -75,15 +78,15 @@ final theme = Theme.of(context);
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _buildSearchTab('All Results', context, state.activeTab),
+                    buildSearchTab('All Results', context, state.activeTab),
                     const SizedBox(width: 8),
-                    _buildSearchTab('Workers', context, state.activeTab),
+                    buildSearchTab('Workers', context, state.activeTab),
                     const SizedBox(width: 8),
-                    _buildSearchTab('Customers', context, state.activeTab),
+                    buildSearchTab('Customers', context, state.activeTab),
                     const SizedBox(width: 8),
-                    _buildSearchTab('Invoices', context, state.activeTab),
+                    buildSearchTab('Invoices', context, state.activeTab),
                     const SizedBox(width: 8),
-                    _buildSearchTab('Orders', context, state.activeTab),
+                    buildSearchTab('Orders', context, state.activeTab),
                   ],
                 );
               },
@@ -98,33 +101,38 @@ final theme = Theme.of(context);
                 spacing: 24,
                 runSpacing: 24,
                 children: [
+
+                  BlocBuilder<SearchBloc, SearchState>(builder: (context, state) {
+                    return Wrap(
+                      spacing: AppSpacing.lg,
+                      runSpacing: AppSpacing.lg,
+                      children: [
+                        if (state.results.isNotEmpty)
+                          for (final item in state.results)    IntrinsicWidth(
+                            child: buildProfileCard(
+                              context,
+                              name: item.name??'',
+                              role: 'Senior Electrician',
+                              status: 'Active',
+                              statusColor: const Color(0xFF22C55E),
+                              phone: '+1 (555) 012-3456',
+                              site: 'Site: North Refinery',
+                              allreadyMember: item.alreadyMember,
+                              image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150',
+                              id : item.id??0
+                              // isDark: isDark,
+                            ),
+                          )
+                        else
+                          const SizedBox.shrink(),
+                      ],
+                    );
+                  }),
                   // Card 1
-                  _buildProfileCard(
-                    context,
-                    name: 'Marcus Sterling',
-                    role: 'Senior Electrician',
-                    status: 'Active',
-                    statusColor: const Color(0xFF22C55E),
-                    phone: '+1 (555) 012-3456',
-                    site: 'Site: North Refinery',
-                    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150',
-                    // isDark: isDark,
-                  ),
-                  // Card 2
-                  _buildProfileCard(
-                    context,
-                    name: 'Sarah Jenkins',
-                    role: 'Operations Lead',
-                    status: 'Offline',
-                    statusColor: Colors.grey,
-                    phone: '+1 (555) 098-7654',
-                    site: 'Last Active: 2h ago',
-                    image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150',
-                    icon: Icons.person_add_rounded,
-                    // isDark: isDark,
-                  ),
+
+
                   // Card 3: Invoice Card
-                  _buildInvoiceCard(
+                  buildInvoiceCard(
                     context,
                     id: 'INV-2024-001',
                     client: 'Apex Construction Inc.',
@@ -134,19 +142,8 @@ final theme = Theme.of(context);
                     // isDark: isDark,
                   ),
                   // Card 4
-                  _buildProfileCard(
-                    context,
-                    name: 'Elena Rodriguez',
-                    role: 'Safety Officer',
-                    status: 'Active',
-                    statusColor: const Color(0xFF22C55E),
-                    phone: '+1 (555) 234-5678',
-                    site: 'Level 4 Certification',
-                    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150',
-                    // isDark: isDark,
-                  ),
                   // Card 5: Task Panel Card
-                  _buildTaskCard(
+                  buildTaskCard(
                     context,
                     title: 'Emergency Pipe Repair',
                     badge: 'High Priority',
@@ -176,7 +173,7 @@ final theme = Theme.of(context);
     );
   }
 
-  Widget _buildSearchTab(String tab, BuildContext context, String activeTab) {
+  Widget buildSearchTab(String tab, BuildContext context, String activeTab) {
     final theme = Theme.of(context);
     final active = activeTab == tab;
     return GestureDetector(
@@ -196,7 +193,7 @@ final theme = Theme.of(context);
     );
   }
 
-  Widget _buildProfileCard(
+  Widget buildProfileCard(
     BuildContext context, {
     required String name,
     required String role,
@@ -205,7 +202,10 @@ final theme = Theme.of(context);
     required String phone,
     required String site,
     required String image,
+    bool allreadyMember = false,
     IconData icon = Icons.person_outline_rounded,
+    bool requestPending = false,
+        required int id
   }) {
     return AppCard(
       child: Column(
@@ -217,7 +217,7 @@ final theme = Theme.of(context);
                 radius: 24,
                 backgroundImage: NetworkImage(image),
               ),
-              const SizedBox(width: 12),
+              AppSpacing.lg.width,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,6 +227,7 @@ final theme = Theme.of(context);
                   ],
                 ),
               ),
+              AppSpacing.lg.width,
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
@@ -261,10 +262,29 @@ final theme = Theme.of(context);
             children: [
               Expanded(
                 child: AppAnimatedButton(
-                  onTap: () {},
-                  text: 'View Profile',
+                  onTap: allreadyMember
+                      ? () {} // TODO: navigate to profile
+                      : () {
+                    final activeOrgId = GetIt.I<OrganizationBloc>().state.activeOrganization?.id;
+                    context.read<MembershipRequestBloc>().add(
+                      SendMembershipRequestEvent(id, organizationId: activeOrgId),
+                    );
+                  },
+                  text: allreadyMember?'View Profile':requestPending?'request pending':'Send Request',
                 ),
               ),
+              requestPending?const SizedBox(width: 8):const SizedBox.shrink(),
+              requestPending? Expanded(
+                child: AppAnimatedButton(
+                  onTap: () {
+                    final activeOrgId = GetIt.I<OrganizationBloc>().state.activeOrganization?.id;
+                    context.read<MembershipRequestBloc>().add(
+                      CancelMembershipRequestEvent(id, organizationId: activeOrgId),
+                    );
+                  },
+                  text: 'Cancel Request',
+                ),
+              ):const SizedBox.shrink(),
               const SizedBox(width: 8),
               Container(
                 width: 38,
@@ -282,7 +302,7 @@ final theme = Theme.of(context);
     );
   }
 
-  Widget _buildInvoiceCard(
+  Widget buildInvoiceCard(
     BuildContext context, {
     required String id,
     required String client,
@@ -331,7 +351,7 @@ final theme = Theme.of(context);
     );
   }
 
-  Widget _buildTaskCard(
+  Widget buildTaskCard(
     BuildContext context, {
     required String title,
     required String badge,

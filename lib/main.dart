@@ -13,6 +13,7 @@ import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_bloc.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_event.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_state.dart';
+import 'package:hisab_kitab/features/organization/bloc/organization_bloc.dart';
 import 'package:hisab_kitab/firebase_options.dart';
 
 import 'package:hisab_kitab/theme/theme.dart';
@@ -63,6 +64,9 @@ void main() async {
         ),
         BlocProvider<LayoutBloc>(
           create: (_) => LayoutBloc(),
+        ),
+        BlocProvider<OrganizationBloc>.value(
+          value: getIt<OrganizationBloc>(),
         ),
       ],
       child: MyApp(authBloc: authBloc),

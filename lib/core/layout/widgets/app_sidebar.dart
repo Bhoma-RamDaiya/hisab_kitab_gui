@@ -13,6 +13,7 @@ import 'package:hisab_kitab/core/layout/widgets/app_sidebar_item.dart';
 import 'package:hisab_kitab/core/layout/bloc/layout_bloc.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_bloc.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_state.dart';
+import 'package:hisab_kitab/features/organization/widget/organization_context_switcher.dart';
 
 class AppSidebar extends StatelessWidget {
   final List<AppSidebarItemModel> menuItems;
@@ -29,17 +30,19 @@ class AppSidebar extends StatelessWidget {
           return BlocBuilder<AuthBloc, AuthState>(
             builder: (context, authState) {
               String? userRole;
+              bool hasOrganization = false;
               if (authState is AuthAuthenticated) {
                 userRole = authState.session.userRole.toLowerCase();
+                hasOrganization = authState.session.hasOrganization;
               }
-      
+
               final filteredItems = menuItems.where((item) {
                 if (item.permittedRoles == null || item.permittedRoles!.isEmpty) return true;
                 if (userRole == null) return false;
                 return item.permittedRoles!.map((r) => r.toLowerCase()).contains(userRole);
               }).toList();
-      
-              return  SidebarAnimationWrapper(
+
+              return SidebarAnimationWrapper(
                 isCollapsed: layoutState.isSidebarCollapsed,
                 builder: (context, visuallyCollapsed, currentWidth, animationController) {
                   return Container(
@@ -55,6 +58,15 @@ class AppSidebar extends StatelessWidget {
                       child: Column(
                         children: [
                           _buildHeader(context, visuallyCollapsed),
+
+                          if (!visuallyCollapsed && hasOrganization)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: OrganizationContextSwitcher(),
+                              ),
+                            ),
                           const SizedBox(height: AppSpacing.md),
                           Expanded(
                             child: ListView.builder(
@@ -90,7 +102,7 @@ class AppSidebar extends StatelessWidget {
                             const SizedBox(height: AppSpacing.sm),
                             const AppProfileSection(),
                             const SizedBox(height: AppSpacing.sm),
-                             AppThemeSwitch(isCollapsed: visuallyCollapsed,),
+                            AppThemeSwitch(isCollapsed: visuallyCollapsed,),
                             const SizedBox(height: AppSpacing.xs),
                             const AppLogoutTile(),
                             const SizedBox(height: AppSpacing.sm),
@@ -102,7 +114,7 @@ class AppSidebar extends StatelessWidget {
                             const SizedBox(height: AppSpacing.sm),
                             const AppProfileSection(),
                             const SizedBox(height: AppSpacing.sm),
-                             AppThemeSwitch(isCollapsed: visuallyCollapsed,),
+                            AppThemeSwitch(isCollapsed: visuallyCollapsed,),
                             const SizedBox(height: AppSpacing.xs),
                             const AppLogoutTile(),
                             const SizedBox(height: AppSpacing.sm),
@@ -283,6 +295,3 @@ class AppSidebar extends StatelessWidget {
     );
   }
 }
-
-
-
