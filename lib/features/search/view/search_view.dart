@@ -4,6 +4,7 @@ import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/features/membership_request/bloc/membership_request_bloc.dart';
 import 'package:hisab_kitab/features/membership_request/bloc/membership_request_event.dart';
+import 'package:hisab_kitab/features/membership_request/data/membership_request_model.dart';
 import 'package:hisab_kitab/features/organization/bloc/organization_bloc.dart';
 import 'package:hisab_kitab/features/search/bloc/search_bloc.dart';
 import 'package:hisab_kitab/features/search/bloc/search_event.dart';
@@ -266,8 +267,9 @@ final theme = Theme.of(context);
                       ? () {} // TODO: navigate to profile
                       : () {
                     final activeOrgId = GetIt.I<OrganizationBloc>().state.activeOrganization?.id;
+                    final membershipModel = MembershipRequestModel(senderOrganizationId: activeOrgId,receiverUserId: id, receiverOrganizationId: null);
                     context.read<MembershipRequestBloc>().add(
-                      SendMembershipRequestEvent(id, organizationId: activeOrgId),
+                      SendMembershipRequestEvent(membershipModel),
                     );
                   },
                   text: allreadyMember?'View Profile':requestPending?'request pending':'Send Request',

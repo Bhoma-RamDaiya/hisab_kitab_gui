@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:hisab_kitab/features/membership_request/data/membership_request_model.dart';
 
 sealed class MembershipRequestEvent extends Equatable {
   const MembershipRequestEvent();
@@ -8,11 +9,10 @@ sealed class MembershipRequestEvent extends Equatable {
 
 /// entityId = SearchEntity.id (the user you're sending a request to).
 class SendMembershipRequestEvent extends MembershipRequestEvent {
-  final int entityId;
-  final int? organizationId;
-  const SendMembershipRequestEvent(this.entityId, {this.organizationId});
+ final MembershipRequestModel requestModel;
+  const SendMembershipRequestEvent(this.requestModel);
   @override
-  List<Object?> get props => [entityId, organizationId];
+  List<Object?> get props => [requestModel,];
 }
 
 class CancelMembershipRequestEvent extends MembershipRequestEvent {
@@ -35,6 +35,12 @@ class ApproveMembershipRequestEvent extends MembershipRequestEvent {
 class RejectMembershipRequestEvent extends MembershipRequestEvent {
   final int requestId;
   const RejectMembershipRequestEvent(this.requestId);
+  @override
+  List<Object?> get props => [requestId];
+}
+class GetMembershipRequestEvent extends MembershipRequestEvent {
+  final int requestId;
+  const GetMembershipRequestEvent(this.requestId);
   @override
   List<Object?> get props => [requestId];
 }

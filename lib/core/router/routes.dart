@@ -13,6 +13,7 @@ import 'package:hisab_kitab/features/billing/view/billing_list_view.dart';
 import 'package:hisab_kitab/features/billing/view/billing_view.dart';
 import 'package:hisab_kitab/features/dashboard/bloc/dashboard_bloc.dart';
 import 'package:hisab_kitab/features/dashboard/view/dashboard_view.dart';
+import 'package:hisab_kitab/features/membership_request/view/request_view.dart';
 import 'package:hisab_kitab/features/notifications/view/notifications_view.dart';
 import 'package:hisab_kitab/features/orders/view/orders_view.dart';
 import 'package:hisab_kitab/features/payments/view/payments_view.dart';
@@ -24,6 +25,7 @@ import 'package:hisab_kitab/features/search/bloc/search_bloc.dart';
 import 'package:hisab_kitab/features/search/view/search_view.dart';
 import 'package:hisab_kitab/features/settings/view/settings_view.dart';
 import 'package:hisab_kitab/features/splash/splash_screen.dart';
+import 'package:hisab_kitab/features/workers/bloc/worker_bloc.dart';
 import 'package:hisab_kitab/features/workers/view/workers_view.dart';
 
 class AppRoutes {
@@ -43,6 +45,7 @@ class AppRoutes {
   static const String payments = '/payments';
   static const String reports = '/reports';
   static const String profile = '/profile';
+  static const String membershipRequests = '/notifications/requests';
   static const String settings = '/settings';
   static const String notifications = '/notifications';
   static const String organization = '/organization';
@@ -110,9 +113,9 @@ final List<RouteBase> appRoutes = [
         path: AppRoutes.search,
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
-          child:  RouteBinding<SearchBloc>(
-              bloc: () => getIt<SearchBloc>(),
-              child: SearchView()
+          child: RouteBinding<SearchBloc>(
+            bloc: () => getIt<SearchBloc>(),
+            child: SearchView(),
           ),
           transitionsBuilder: _fadeTransition,
         ),
@@ -121,7 +124,10 @@ final List<RouteBase> appRoutes = [
         path: AppRoutes.workers,
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
-          child: const WorkersView(),
+          child: RouteBinding<WorkerBloc>(
+            bloc: () => getIt<WorkerBloc>(),
+            child: const WorkersView(),
+          ),
           transitionsBuilder: _fadeTransition,
         ),
       ),
@@ -196,12 +202,21 @@ final List<RouteBase> appRoutes = [
         ),
       ),
       GoRoute(
+        path: AppRoutes.membershipRequests,
+        pageBuilder: (context, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const RequestView(),
+          transitionsBuilder: _fadeTransition,
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.organization,
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
-          child:  RouteBinding<ProfileBloc>(
-              bloc: () => getIt<ProfileBloc>(),
-              child: OrganisationView()),
+          child: RouteBinding<ProfileBloc>(
+            bloc: () => getIt<ProfileBloc>(),
+            child: OrganisationView(),
+          ),
           transitionsBuilder: _fadeTransition,
         ),
       ),

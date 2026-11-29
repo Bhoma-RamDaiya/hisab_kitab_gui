@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:hisab_kitab/core/common_component/app_scaffold_new.dart';
+import 'package:hisab_kitab/features/organization/bloc/organization_bloc.dart';
+import 'package:hisab_kitab/features/workers/bloc/worker_bloc.dart';
+import 'package:hisab_kitab/features/workers/bloc/worker_event.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
-
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hisab_kitab/core/common_component/common_data_table.dart';
+import 'package:hisab_kitab/features/workers/bloc/worker_state.dart';
+import 'package:hisab_kitab/features/workers/data/worker_member_model.dart';
 class WorkersView extends StatefulWidget {
   const WorkersView({super.key});
 
@@ -14,6 +22,12 @@ class WorkersView extends StatefulWidget {
 class _WorkersViewState extends State<WorkersView> {
   String _selectedRole = 'All Roles';
   String _selectedStatus = 'All Status';
+  final activeOrgId = GetIt.I<OrganizationBloc>().state.activeOrganization?.id;
+  @override
+  void initState() {
+    context.read<WorkerBloc>().add(GetWorkerEvent(activeOrgId??0));
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,26 +87,14 @@ class _WorkersViewState extends State<WorkersView> {
         initials: 'LD',
       ),
     ];
-print('This is the workers UI');
-    return Scaffold(
-      backgroundColor: Colors.transparent,
+    return AppScaffold(
       body: SingleChildScrollView(
         padding: AppPadding.page(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // --- Custom Header Breadcrumbs ---
-            Row(
-              children: [
-                const Text('Dashboard', style: TextStyle(color: Colors.grey, fontSize: 13)),
-                Icon(Icons.chevron_right, size: 14, color: Colors.grey.withOpacity(0.5)),
-                const Text(
-                  'Workers',
-                  style: TextStyle(color: Color(0xFF4F46E5), fontSize: 13, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
+
+            const SizedBox(height: AppSpacing.md),
 
             // --- Header Row ---
             Row(
@@ -124,6 +126,59 @@ print('This is the workers UI');
                   text:'Add Worker'
                 ),
               ],
+            ),
+
+            const SizedBox(height: AppSpacing.lg),
+
+            // --- Workers Responsive Table Listing ---
+            BlocBuilder<WorkerBloc, WorkerState>(
+              builder: (context, state) {
+                return CommonDataTable<WorkerMemberModel>(
+                  showBorder: true,
+                  isLoading: state.isLoading,
+                  items: state.workers,
+                  emptyMessage: 'No workers found',
+                  columns: [
+                    TableColumnConfig(
+                      title: 'ID',
+                      flex: 1,
+                      cellBuilder: (_, w) => Text('${w.userId}'),
+                    ),
+                    TableColumnConfig(
+                      title: 'Name',
+                      flex: 2,
+                      cellBuilder: (_, w) => Text(
+                        w.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    TableColumnConfig(
+                      title: 'Username',
+                      flex: 2,
+                      cellBuilder: (_, w) => Text(w.username),
+                    ),
+                    TableColumnConfig(
+                      title: 'Role',
+                      flex: 2,
+                      cellBuilder: (_, w) => Text(w.role),
+                    ),
+                    TableColumnConfig(
+                      title: 'Status',
+                      flex: 2,
+                      cellBuilder: (_, w) => Container(
+                          color: w.status=='ACTIVE'?AppColors.chartGreen:AppColors.cardBg ,
+                        padding: const EdgeInsets.all(3),
+                          child: Text(w.status),
+                      ),
+                    ),
+                    TableColumnConfig(
+                      title: 'Joined At',
+                      flex: 2,
+                      cellBuilder: (_, w) => Text(w.joinedAt),
+                    ),
+                  ],
+                );
+              },
             ),
 
             const SizedBox(height: AppSpacing.lg),
@@ -320,7 +375,7 @@ print('This is the workers UI');
                             ),
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                              child: UnconstrainedBox(
+                              child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -330,6 +385,7 @@ print('This is the workers UI');
                                   ),
                                   child: const Text(
                                     'Site Supervisor',
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(color: Color(0xFF1D4ED8), fontSize: 11, fontWeight: FontWeight.w600),
                                   ),
                                 ),

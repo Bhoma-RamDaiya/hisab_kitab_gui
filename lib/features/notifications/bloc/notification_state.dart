@@ -12,3 +12,9 @@ class DeviceTokenRegistrationFailure extends NotificationState {
 
   const DeviceTokenRegistrationFailure(this.message);
 }
+
+class ActiveTab extends NotificationState {
+  // final String message;
+
+  const ActiveTab();
+}

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:hisab_kitab/features/membership_request/data/invitation_model.dart';
 
 class MembershipRequestState extends Equatable {
   /// ids (entityId for send/cancel, requestId for approve/reject)
@@ -11,11 +12,14 @@ class MembershipRequestState extends Equatable {
   /// with this so the card updates without needing a full re-search.
   final Map<int, bool> pendingOverrides;
 
+  final List<InvitationModel> requests;
+
   final String? error;
 
   const MembershipRequestState({
     this.loadingIds = const {},
     this.pendingOverrides = const {},
+    this.requests = const [],
     this.error,
   });
 
@@ -27,15 +31,17 @@ class MembershipRequestState extends Equatable {
   MembershipRequestState copyWith({
     Set<int>? loadingIds,
     Map<int, bool>? pendingOverrides,
+    List<InvitationModel>? requests,
     String? error,
   }) {
     return MembershipRequestState(
       loadingIds: loadingIds ?? this.loadingIds,
       pendingOverrides: pendingOverrides ?? this.pendingOverrides,
+      requests: requests ?? this.requests,
       error: error,
     );
   }
 
   @override
-  List<Object?> get props => [loadingIds, pendingOverrides, error];
+  List<Object?> get props => [loadingIds, pendingOverrides, requests, error];
 }

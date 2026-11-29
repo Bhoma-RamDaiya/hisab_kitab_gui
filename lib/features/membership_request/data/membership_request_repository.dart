@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:hisab_kitab/core/network/api_client.dart';
 import 'package:hisab_kitab/core/network/app_urls.dart';
+import 'package:hisab_kitab/features/membership_request/data/membership_request_model.dart';
 
 /// TODO: these four endpoints don't exist yet in AppUrls — add them there
 /// (see the note below) once confirmed with your backend team. The paths
@@ -19,10 +20,10 @@ class MembershipRequestRepository {
   /// entityId = the SearchEntity's id (the user being invited/requested).
   /// organizationId = active organization — pass the currently active
   /// org's id from OrganizationBloc at the call site.
-  Future<Response> sendRequest({required int entityId, int? organizationId}) {
+  Future<Response> sendRequest(MembershipRequestModel request) {
     return apiClient.post(
-      '/organization/membership/request', // TODO: AppUrls.sendMembershipRequest
-      data: {'entityId': entityId, 'organizationId': organizationId},
+      AppUrls.sendRequest, // TODO: AppUrls.sendMembershipRequest
+      data: request.toJson(),
     );
   }
 
@@ -36,9 +37,8 @@ class MembershipRequestRepository {
   /// requestId = the id of the pending request itself (from a "Pending
   /// Requests" list endpoint you'll build later) — NOT the entity id.
   Future<Response> approveRequest(int requestId) {
-    return apiClient.post(
-      '/organization/membership/request/approve', // TODO: AppUrls.approveMembershipRequest
-      data: {'requestId': requestId},
+    return apiClient.put(
+     AppUrls.approveRequest(requestId), // TODO: AppUrls.approveMembershipRequest
     );
   }
 
@@ -46,6 +46,11 @@ class MembershipRequestRepository {
     return apiClient.post(
       '/organization/membership/request/reject', // TODO: AppUrls.rejectMembershipRequest
       data: {'requestId': requestId},
+    );
+  }
+  Future<Response> getRequest(int requestId) {
+    return apiClient.get(
+      AppUrls.getRequest, // TODO: AppUrls.rejectMembershipRequest,
     );
   }
 }

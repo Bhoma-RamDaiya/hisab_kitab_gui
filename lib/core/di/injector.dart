@@ -3,9 +3,11 @@ import 'package:hisab_kitab/features/auth/auth_module.dart';
 import 'package:hisab_kitab/features/billing/billing_module.dart';
 import 'package:hisab_kitab/features/dashboard/dashboard_module.dart';
 import 'package:hisab_kitab/features/location/location_module.dart';
+import 'package:hisab_kitab/features/membership_request/membership_request_module.dart';
 import 'package:hisab_kitab/features/organization/organization_module.dart';
 import 'package:hisab_kitab/features/profile/profile_module.dart';
 import 'package:hisab_kitab/features/search/search_module.dart';
+import 'package:hisab_kitab/features/workers/worker_module.dart';
 
 import 'app_module.dart';
 import 'injectable_module.dart';
@@ -22,9 +24,10 @@ final List<InjectableModule> _modules = [
   BillingModule(),
   ProfileModule(),
   OrganizationModule(),
-  // WorkersModule(),
+  WorkerModule(),
   SearchModule(),
   LocationModule(),
+  MembershipRequestModule(),
 ];
 
 Future<void> setupInjector() async {

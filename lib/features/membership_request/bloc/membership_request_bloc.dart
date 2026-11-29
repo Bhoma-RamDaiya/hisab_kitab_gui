@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hisab_kitab/features/membership_request/data/invitation_model.dart';
 import 'package:hisab_kitab/features/membership_request/data/membership_request_repository.dart';
 
 import 'membership_request_event.dart';
@@ -20,19 +21,20 @@ class MembershipRequestBloc extends Bloc<MembershipRequestEvent, MembershipReque
     on<CancelMembershipRequestEvent>(_onCancel);
     on<ApproveMembershipRequestEvent>(_onApprove);
     on<RejectMembershipRequestEvent>(_onReject);
+    on<GetMembershipRequestEvent>(_onGet);
   }
 
   Future<void> _onSend(SendMembershipRequestEvent event, Emitter<MembershipRequestState> emit) async {
-    emit(state.copyWith(loadingIds: {...state.loadingIds, event.entityId}, error: null));
+    emit(state.copyWith(loadingIds: {...state.loadingIds, event.requestModel.receiverUserId??0}, error: null));
     try {
-      await _repository.sendRequest(entityId: event.entityId, organizationId: event.organizationId);
+      await _repository.sendRequest( event.requestModel,);
       emit(state.copyWith(
-        loadingIds: {...state.loadingIds}..remove(event.entityId),
-        pendingOverrides: {...state.pendingOverrides, event.entityId: true},
+        loadingIds: {...state.loadingIds}..remove(event.requestModel),
+        pendingOverrides: {...state.pendingOverrides, event.requestModel.receiverUserId??0: true},
       ));
     } catch (e) {
       emit(state.copyWith(
-        loadingIds: {...state.loadingIds}..remove(event.entityId),
+        loadingIds: {...state.loadingIds}..remove(event.requestModel.receiverUserId??0),
         error: e.toString(),
       ));
     }
@@ -58,7 +60,10 @@ class MembershipRequestBloc extends Bloc<MembershipRequestEvent, MembershipReque
     emit(state.copyWith(loadingIds: {...state.loadingIds, event.requestId}, error: null));
     try {
       await _repository.approveRequest(event.requestId);
-      emit(state.copyWith(loadingIds: {...state.loadingIds}..remove(event.requestId)));
+      emit(state.copyWith(
+        loadingIds: {...state.loadingIds}..remove(event.requestId),
+        requests: state.requests.where((r) => r.requestId != event.requestId).toList(),
+      ));
       // The Pending-Requests screen (once built) should remove this
       // request from its own list on success — that list lives in a
       // different bloc, so handle that removal there via a
@@ -76,7 +81,28 @@ class MembershipRequestBloc extends Bloc<MembershipRequestEvent, MembershipReque
     emit(state.copyWith(loadingIds: {...state.loadingIds, event.requestId}, error: null));
     try {
       await _repository.rejectRequest(event.requestId);
-      emit(state.copyWith(loadingIds: {...state.loadingIds}..remove(event.requestId)));
+      emit(state.copyWith(
+        loadingIds: {...state.loadingIds}..remove(event.requestId),
+        requests: state.requests.where((r) => r.requestId != event.requestId).toList(),
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        loadingIds: {...state.loadingIds}..remove(event.requestId),
+        error: e.toString(),
+      ));
+    }
+  }  Future<void> _onGet(GetMembershipRequestEvent event, Emitter<MembershipRequestState> emit) async {
+    emit(state.copyWith(loadingIds: {...state.loadingIds, event.requestId}, error: null));
+    try {
+      final response = await _repository.getRequest(event.requestId);
+      final rawList = (response.data['data'] as List<dynamic>?) ?? [];
+      final requests = rawList
+          .map((e) => InvitationModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+      emit(state.copyWith(
+        loadingIds: {...state.loadingIds}..remove(event.requestId),
+        requests: requests,
+      ));
     } catch (e) {
       emit(state.copyWith(
         loadingIds: {...state.loadingIds}..remove(event.requestId),

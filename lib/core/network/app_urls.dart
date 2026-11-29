@@ -1,6 +1,6 @@
 
 class AppUrls {
-  static const String baseUrl = 'http://10.55.235.91:8080';
+  static const String baseUrl = 'http://10.99.41.91:8080';
 
   // ── Auth ───────────────────────────────────────────────
   static const String login = '/auth/login';
@@ -33,5 +33,11 @@ class AppUrls {
   static String states = '/master/api/country/states';
 
 // request s
-  static String sendRequest = '/membership-requests/send-request';
+  static String sendRequest = '/membership-requests/send_request';
+  static String getRequest = '/membership-requests/my_invitations';
+  static String approveRequest(int requestId) => '/membership-requests/${requestId}/approve';
+
+  //Workers
+  static String getMembers(int orgId) => '/organizations/${orgId}/members';
+
 }

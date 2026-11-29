@@ -20,6 +20,7 @@ import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/theme/theme_bloc.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
+import 'features/membership_request/bloc/membership_request_bloc.dart';
 import 'features/notifications/bloc/notification_bloc.dart';
 
 // Must be a top-level function (outside any class), required by Firebase
@@ -67,6 +68,9 @@ void main() async {
         ),
         BlocProvider<OrganizationBloc>.value(
           value: getIt<OrganizationBloc>(),
+        ),
+        BlocProvider<MembershipRequestBloc>.value(
+          value: getIt<MembershipRequestBloc>(),
         ),
       ],
       child: MyApp(authBloc: authBloc),

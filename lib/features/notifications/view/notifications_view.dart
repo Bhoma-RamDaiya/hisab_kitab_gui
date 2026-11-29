@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hisab_kitab/core/router/routes.dart';
+import 'package:hisab_kitab/features/membership_request/bloc/membership_request_bloc.dart';
+import 'package:hisab_kitab/features/membership_request/bloc/membership_request_event.dart';
+import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
@@ -15,8 +21,7 @@ class _NotificationsViewState extends State<NotificationsView> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
+    // final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SingleChildScrollView(
@@ -24,14 +29,11 @@ class _NotificationsViewState extends State<NotificationsView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // --- Custom Header Breadcrumbs ---
             Row(
               children: [
-                const Text('Dashboard', style: TextStyle(color: Colors.grey, fontSize: 13)),
-                Icon(Icons.chevron_right, size: 14, color: Colors.grey.withOpacity(0.5)),
-                const Text(
+                 Text(
                   'Notifications',
-                  style: TextStyle(color: Color(0xFF4F46E5), fontSize: 13, fontWeight: FontWeight.bold),
+                  style: context.textTheme.headlineLarge,
                 ),
               ],
             ),
@@ -39,19 +41,18 @@ class _NotificationsViewState extends State<NotificationsView> {
 
             // --- Title Row ---
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                const Text(
-                  'Notifications',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.03) : const Color(0xFFF3F4F6),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.grey.withOpacity(0.2)),
-                  ),
+
+                // Container(
+                //   padding: const EdgeInsets.all(2),
+                //   decoration: BoxDecoration(
+                //     color: isDark ? Colors.white.withOpacity(0.03) : const Color(0xFFF3F4F6),
+                //     borderRadius: BorderRadius.circular(20),
+                //     border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                //   ),
+      AppCard(
+        padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
                     children: [
                       _buildPillTab('All'),
@@ -63,17 +64,34 @@ class _NotificationsViewState extends State<NotificationsView> {
                 ),
               ],
             ),
-
+            const SizedBox(height: AppSpacing.lg),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: InkWell(
+                onTap: () {
+                  context.read<MembershipRequestBloc>().add(GetMembershipRequestEvent(0));
+                  context.push(AppRoutes.membershipRequests);
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Invitation Request'),
+                    Icon(Icons.keyboard_arrow_right),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: AppSpacing.lg),
 
             // --- Notifications Main Card ---
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF253649) : Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
-              ),
+            // Container(
+            //   padding: const EdgeInsets.all(20),
+            //   decoration: BoxDecoration(
+            //     color: isDark ? const Color(0xFF253649) : Colors.white,
+            //     borderRadius: BorderRadius.circular(12),
+            //     border: Border.all(color: isDark ? Colors.white12 : AppColors.border),
+            //   ),
+      AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -92,7 +110,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                       _buildTextAction('View Details', () {}),
                       _buildTextAction('Approve', () {}, isPrimary: true),
                     ],
-                    isDark: isDark,
+                    // isDark: isDark,
                   ),
                   _buildNotificationItem(context,
                     icon: Icons.check_circle_outline_rounded,
@@ -105,7 +123,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                     actions: [
                       _buildTextAction('View Receipt', () {}),
                     ],
-                    isDark: isDark,
+                    // isDark: isDark,
                   ),
                   _buildNotificationItem(context,
                     icon: Icons.person_outline_rounded,
@@ -119,7 +137,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                       _buildTextAction('View Profile', () {}),
                       _buildTextAction('Message', () {}),
                     ],
-                    isDark: isDark,
+                    // isDark: isDark,
                   ),
 
                   const SizedBox(height: 16),
@@ -141,7 +159,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                       _buildTextAction('Renew Now', () {}, isPrimary: true),
                       _buildTextAction('Remind Later', () {}),
                     ],
-                    isDark: isDark,
+                    // isDark: isDark,
                   ),
                   _buildNotificationItem(context,
                     icon: Icons.analytics_outlined,
@@ -154,7 +172,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                     actions: [
                       _buildTextAction('Download PDF', () {}),
                     ],
-                    isDark: isDark,
+                    // isDark: isDark,
                   ),
 
                   const SizedBox(height: 24),
@@ -173,13 +191,15 @@ class _NotificationsViewState extends State<NotificationsView> {
             const SizedBox(height: AppSpacing.lg),
 
             // --- Preference Card at bottom ---
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF253649) : const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF4F46E5).withOpacity(0.2)),
-              ),
+      AppCard(
+        padding: const EdgeInsets.all(AppSpacing.md),
+            // Container(
+            //   padding: const EdgeInsets.all(20),
+            //   decoration: BoxDecoration(
+            //     color: isDark ? const Color(0xFF253649) : const Color(0xFFEFF6FF),
+            //     borderRadius: BorderRadius.circular(12),
+            //     border: Border.all(color: const Color(0xFF4F46E5).withOpacity(0.2)),
+            //   ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -192,11 +212,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                         children: [
                           Text(
                             'Notification Preferences',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: isDark ? Colors.white : AppColors.textPrimary,
-                            ),
+                            style:context.textTheme.bodyMedium
                           ),
                           const Text('Customize how and when you receive alerts.', style: TextStyle(color: Colors.grey, fontSize: 11)),
                         ],
@@ -257,19 +273,20 @@ class _NotificationsViewState extends State<NotificationsView> {
     required String body,
     required bool unread,
     required List<Widget> actions,
-    required bool isDark,
+    // required bool isDark,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(color: isDark ? iconFg.withOpacity(0.15) : iconBg, shape: BoxShape.circle),
-            child: Icon(icon, color: iconFg, size: 18),
-          ),
+          // Container(
+          //   width: 38,
+          //   height: 38,
+          //   decoration: BoxDecoration(color: isDark ? iconFg.withOpacity(0.15) : iconBg, shape: BoxShape.circle),
+          //   child: Icon(icon, color: iconFg, size: 18),
+          // ),
+          Icon(icon, color: iconFg, size: 18),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
