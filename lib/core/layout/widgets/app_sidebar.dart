@@ -97,8 +97,6 @@ class AppSidebar extends StatelessWidget {
                           if (!visuallyCollapsed) ...[
                             const SizedBox(height: AppSpacing.sm),
                             _buildBottomMenuItem(context, 'Profile', Icons.person_rounded, AppRoutes.profile, layoutState.activeRoute ?? '/'),
-                            _buildBottomMenuItem(context, 'Settings', Icons.settings_rounded, AppRoutes.settings, layoutState.activeRoute ?? '/'),
-                            _buildBottomMenuItem(context, 'Notifications', Icons.notifications_rounded, AppRoutes.notifications, layoutState.activeRoute ?? '/'),
                             const SizedBox(height: AppSpacing.sm),
                             const AppProfileSection(),
                             const SizedBox(height: AppSpacing.sm),
@@ -109,8 +107,6 @@ class AppSidebar extends StatelessWidget {
                           ] else ...[
                             const SizedBox(height: AppSpacing.sm),
                             _buildBottomCollapsedItem(context, Icons.person_rounded, AppRoutes.profile, layoutState.activeRoute ?? '/'),
-                            _buildBottomCollapsedItem(context, Icons.settings_rounded, AppRoutes.settings, layoutState.activeRoute ?? '/'),
-                            _buildBottomCollapsedItem(context, Icons.notifications_rounded, AppRoutes.notifications, layoutState.activeRoute ?? '/'),
                             const SizedBox(height: AppSpacing.sm),
                             const AppProfileSection(),
                             const SizedBox(height: AppSpacing.sm),

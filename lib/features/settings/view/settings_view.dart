@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hisab_kitab/features/organization/bloc/organization_global_state.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_bloc.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_event.dart';
+import 'package:hisab_kitab/features/organization/bloc/organization_bloc.dart';
+import 'package:hisab_kitab/features/product/view/product_dialog.dart';
 
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
@@ -30,7 +33,7 @@ class _SettingsViewState extends State<SettingsView> {
           children: [
             // --- Title & Subtitle ---
             const Text(
-              'System Settings',
+              'Settings',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 4),
@@ -61,6 +64,18 @@ class _SettingsViewState extends State<SettingsView> {
                             _buildTabItem('GENERAL', Icons.settings_rounded),
                             _buildTabItem('SECURITY', Icons.lock_outline_rounded),
                             _buildTabItem('NOTIFICATIONS', Icons.notifications_none_rounded),
+                            BlocBuilder<OrganizationBloc, OrganizationGlobalState>(
+                              builder: (context, orgState) {
+                                if (!orgState.isInOrganizationContext) {
+                                  return const SizedBox.shrink();
+                                }
+                                return _buildTabItem(
+                                  'ADD PRODUCT',
+                                  Icons.add_box_outlined,
+                                  onTap: () => ProductDialog.show(context),
+                                );
+                              },
+                            ),
                             _buildTabItem('BILLING', Icons.receipt_long_rounded),
                             _buildTabItem('THEME', Icons.palette_outlined),
                           ],
@@ -132,7 +147,7 @@ class _SettingsViewState extends State<SettingsView> {
     );
   }
 
-  Widget _buildTabItem(String tab, IconData icon) {
+  Widget _buildTabItem(String tab, IconData icon, {VoidCallback? onTap}) {
     final active = _activeTab == tab;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = active ? Colors.white : Colors.grey;
@@ -142,7 +157,7 @@ class _SettingsViewState extends State<SettingsView> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => setState(() => _activeTab = tab),
+          onTap: onTap ?? () => setState(() => _activeTab = tab),
           borderRadius: BorderRadius.circular(8),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

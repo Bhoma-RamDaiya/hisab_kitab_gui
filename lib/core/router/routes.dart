@@ -17,6 +17,7 @@ import 'package:hisab_kitab/features/membership_request/view/request_view.dart';
 import 'package:hisab_kitab/features/notifications/view/notifications_view.dart';
 import 'package:hisab_kitab/features/orders/view/orders_view.dart';
 import 'package:hisab_kitab/features/payments/view/payments_view.dart';
+import 'package:hisab_kitab/features/product/bloc/product_bloc.dart';
 import 'package:hisab_kitab/features/profile/bloc/profile_bloc.dart';
 import 'package:hisab_kitab/features/profile/view/organisation_view.dart';
 import 'package:hisab_kitab/features/profile/view/profile_view.dart';
@@ -189,7 +190,10 @@ final List<RouteBase> appRoutes = [
         path: AppRoutes.settings,
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
-          child: const SettingsView(),
+          child: RouteBinding<ProductBloc>(
+            bloc: () => getIt<ProductBloc>(),
+            child: const SettingsView(),
+          ),
           transitionsBuilder: _fadeTransition,
         ),
       ),

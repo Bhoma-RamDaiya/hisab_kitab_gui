@@ -3,10 +3,22 @@ import 'package:hisab_kitab/theme/theme.dart';
 
 enum AppDialogType { error, success, warning, info }
 
+/// Responsive dialog width presets.
+/// - Mobile (< 600): full available width with horizontal padding.
+/// - Tablet (600..1023): Medium (0.75) and Large (0.85); [small] falls back to [medium].
+/// - Desktop/Web (>= 1024): Small (0.65), Medium (0.75), Large (0.85).
+enum AppDialogSize { small, medium, large }
+
 class AppDialog extends StatelessWidget {
-  final String title;
-  final String message;
+  final String? title;
+  final String? message;
   final AppDialogType type;
+  final AppDialogSize size;
+  final Widget? header;
+  final Widget? content;
+  final Widget? footer;
+  final bool showHeader;
+  final bool showFooter;
   final String confirmText;
   final String? cancelText;
   final VoidCallback? onConfirm;
@@ -14,9 +26,15 @@ class AppDialog extends StatelessWidget {
 
   const AppDialog({
     super.key,
-    required this.title,
-    required this.message,
+    this.title,
+    this.message,
     this.type = AppDialogType.info,
+    this.size = AppDialogSize.medium,
+    this.header,
+    this.content,
+    this.footer,
+    this.showHeader = true,
+    this.showFooter = true,
     this.confirmText = 'OK',
     this.cancelText,
     this.onConfirm,
@@ -25,9 +43,15 @@ class AppDialog extends StatelessWidget {
 
   static Future<T?> show<T>(
     BuildContext context, {
-    required String title,
-    required String message,
+    String? title,
+    String? message,
     AppDialogType type = AppDialogType.info,
+    AppDialogSize size = AppDialogSize.medium,
+    Widget? header,
+    Widget? content,
+    Widget? footer,
+    bool showHeader = true,
+    bool showFooter = true,
     String confirmText = 'OK',
     String? cancelText,
     VoidCallback? onConfirm,
@@ -42,6 +66,12 @@ class AppDialog extends StatelessWidget {
         title: title,
         message: message,
         type: type,
+        size: size,
+        header: header,
+        content: content,
+        footer: footer,
+        showHeader: showHeader,
+        showFooter: showFooter,
         confirmText: confirmText,
         cancelText: cancelText,
         onConfirm: onConfirm,
@@ -50,11 +80,43 @@ class AppDialog extends StatelessWidget {
     );
   }
 
+  double _resolveMaxWidth(double screenWidth) {
+    // Mobile: < 600 -> full available width
+    if (screenWidth < 600) {
+      return screenWidth;
+    }
+    // Tablet: 600..1023 -> only Medium and Large (Small maps to Medium)
+    if (screenWidth < 1024) {
+      switch (size) {
+        case AppDialogSize.small:
+        case AppDialogSize.medium:
+          return screenWidth * 0.75;
+        case AppDialogSize.large:
+          return screenWidth * 0.85;
+      }
+    }
+    // Desktop / Web: >= 1024 -> Small (0.65), Medium (0.75), Large (0.85)
+    switch (size) {
+      case AppDialogSize.small:
+        return screenWidth * 0.65;
+      case AppDialogSize.medium:
+        return screenWidth * 0.75;
+      case AppDialogSize.large:
+        return screenWidth * 0.85;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
-    // Determine colors and icons based on dialog type
+    final mediaQuery = MediaQuery.of(context);
+    final screenWidth = mediaQuery.size.width;
+    final screenHeight = mediaQuery.size.height;
+    final isMobile = screenWidth < 600;
+
+    final maxDialogWidth = _resolveMaxWidth(screenWidth);
+    final maxDialogHeight = screenHeight * 0.9;
+
     Color headerColor;
     IconData iconData;
     switch (type) {
@@ -79,112 +141,131 @@ class AppDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: Theme.of(context).canvasColor,
       elevation: 8,
+      insetPadding: isMobile
+          ? const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.lg)
+          : const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 400),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: maxDialogWidth,
+          maxHeight: maxDialogHeight,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Colored status accent bar with dynamic icon
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              decoration: BoxDecoration(
-                color: headerColor.withValues(alpha: 0.1),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(AppRadius.md),
-                  topRight: Radius.circular(AppRadius.md),
-                ),
-              ),
-              child: Center(
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: headerColor,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: headerColor.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
+            // Fixed Header
+            if (showHeader)
+              header ??
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    decoration: BoxDecoration(
+                      color: headerColor.withValues(alpha: 0.1),
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(AppRadius.md),
+                        topRight: Radius.circular(AppRadius.md),
                       ),
-                    ],
-                  ),
-                  child: Icon(
-                    iconData,
-                    color: Colors.white,
-                    size: 32,
-                  ),
-                ),
-              ),
-            ),
-            
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Title
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.sectionTitle.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : AppColors.textPrimary,
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  // Message Text
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.body.copyWith(
-                      fontSize: 14,
-                      color: isDark ? Colors.white70 : AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  // Button Bar
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (cancelText != null) ...[
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              if (onCancel != null) onCancel!();
-                            },
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            child: Text(cancelText!),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: headerColor,
+                            shape: BoxShape.circle,
                           ),
+                          child: Icon(iconData, color: Colors.white, size: 22),
                         ),
                         const SizedBox(width: AppSpacing.md),
-                      ],
-                      Expanded(
-                        child: ElevatedButton(
+                        if (title != null)
+                          Expanded(
+                            child: Text(
+                              title!,
+                              style: AppTextStyles.sectionTitle.copyWith(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: isDark ? Colors.white : AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded),
                           onPressed: () {
                             Navigator.pop(context);
-                            if (onConfirm != null) onConfirm!();
+                            onCancel?.call();
                           },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: headerColor,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          child: Text(confirmText),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ],
+
+            // Scrollable Body (only scrolls when content exceeds maxHeight)
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: content ??
+                    (message != null
+                        ? Text(
+                            message!,
+                            style: AppTextStyles.body.copyWith(
+                              fontSize: 14,
+                              color: isDark ? Colors.white70 : AppColors.textSecondary,
+                            ),
+                          )
+                        : const SizedBox.shrink()),
               ),
             ),
+
+            // Fixed Footer
+            if (showFooter)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  0,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
+                child: footer ??
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (cancelText != null) ...[
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                                onCancel?.call();
+                              },
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                              child: Text(cancelText!),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                        ],
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              onConfirm?.call();
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: headerColor,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            child: Text(confirmText),
+                          ),
+                        ),
+                      ],
+                    ),
+              ),
           ],
         ),
       ),

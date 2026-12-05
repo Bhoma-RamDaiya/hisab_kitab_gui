@@ -48,6 +48,10 @@ class _ProfileViewState extends State<ProfileView> {
                 return _buildProfileBannerCard(context, state.profileModel);
               },
             ),
+            const SizedBox(height: 16),
+
+            // --- Quick Actions: Settings & Notifications ---
+            _buildQuickActionsCard(context),
             const SizedBox(height: 24),
 
             // --- Form Panels Columns ---
@@ -113,6 +117,24 @@ class _ProfileViewState extends State<ProfileView> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildQuickActionsCard(BuildContext context) {
+    return Row(
+      children: [
+        AppAnimatedButton(
+          text: 'Notifications',
+          icon: Icons.notifications_rounded,
+          onTap: () => context.push(AppRoutes.notifications),
+        ),
+        AppSpacing.sm.width,
+        AppAnimatedButton(
+          text: 'Settings',
+          icon: Icons.settings_rounded,
+          onTap: () => context.push(AppRoutes.settings),
+        ),
+      ],
     );
   }
 

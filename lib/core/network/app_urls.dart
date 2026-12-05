@@ -40,4 +40,11 @@ class AppUrls {
   //Workers
   static String getMembers(int orgId) => '/organizations/${orgId}/members';
 
+  //Organization product measurement
+  static String getMeasurement(int orgId) => '/organizations/${orgId}/measurements';
+  static String postNewMeasurement(int orgId) => '/organizations/${orgId}/measurements';
+  static String postNewProduct(int orgId) => '/organizations/${orgId}/products';
+
+
+
 }
