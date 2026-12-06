@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:hisab_kitab/features/product/data/measurement_model.dart';
+import 'package:hisab_kitab/features/product/data/product_model.dart';
 
 sealed class ProductEvent extends Equatable {
   const ProductEvent();
@@ -72,6 +73,26 @@ class AddMeasurementToProduct extends ProductEvent {
  final MeasurementModel measurementModel;
   const AddMeasurementToProduct( this.measurementModel,);
 }
+
+class GetProductsEvent extends ProductEvent {
+  final int organizationId;
+  const GetProductsEvent(this.organizationId);
+
+  @override
+  List<Object?> get props => [organizationId];
+}
+
+class InitProductFormEvent extends ProductEvent {
+  final ProductModel? product;
+  const InitProductFormEvent({this.product});
+
+  @override
+  List<Object?> get props => [product];
+}
+
+class UpdateProduct extends ProductEvent {
+  const UpdateProduct();
+}
 class AddProduct extends ProductEvent {
-  const AddProduct( );
+  const AddProduct();
 }

@@ -20,6 +20,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     on<SaveNewMeasurement>(_onSaveNewMeasurement);
     on<AddMeasurementToProduct>(_onAddMeasurementToProduct);
     on<AddProduct>(_onAddProduct);
+    on<GetProductsEvent>(_onGetProducts);
+    on<InitProductFormEvent>(_onInitProductForm);
+    on<UpdateProduct>(_onUpdateProduct);
   }
 
 
@@ -34,7 +37,15 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     ));
     try {
       final response = await _repository.getMeasurements(event.organizationId);
-      final measurements= MeasurementModel.listFromJson(response);
+      final rawMeasurements = MeasurementModel.listFromJson(response);
+      final selectedIds = state.editingProduct?.measurements
+              ?.where((m) => m.required == true && m.measurementId != null)
+              .map((m) => m.measurementId!)
+              .toSet() ??
+          <int>{};
+      final measurements = rawMeasurements
+          .map((m) => m.copyWith(isSelect: selectedIds.contains(m.id)))
+          .toList();
       emit(state.copyWith(
         measurementStatus: MeasurementStatus.success,
         measurements: measurements,
@@ -75,11 +86,49 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     emit(state.copyWith(isActive: event.isActive));
   }
 
+  void _onInitProductForm(
+    InitProductFormEvent event,
+    Emitter<ProductState> emit,
+  ) {
+    final p = event.product;
+    if (p == null) {
+      emit(state.copyWith(
+        productName: '',
+        productDescription: '',
+        clearSelectedMeasurement: true,
+        isActive: true,
+        measurementName: '',
+        measurementUnit: '',
+        isProductSaved: false,
+        clearMeasurementError: true,
+        clearEditingProduct: true,
+      ));
+    } else {
+      emit(state.copyWith(
+        productName: p.name ?? '',
+        productDescription: p.description ?? '',
+        isActive: p.active ?? true,
+        isProductSaved: false,
+        clearMeasurementError: true,
+        editingProduct: p,
+      ));
+    }
+  }
+
   void _onResetForm(
     ResetProductFormEvent event,
     Emitter<ProductState> emit,
   ) {
-    emit(const ProductState());
+    emit(state.copyWith(
+      productName: '',
+      productDescription: '',
+      clearSelectedMeasurement: true,
+      isActive: true,
+      measurementName: '',
+      measurementUnit: '',
+      isProductSaved: false,
+      clearMeasurementError: true,
+    ));
   }
   void _onMeasurementNameAndUnitChanged(
       MeasurementNameAndUnitChanged event,
@@ -108,7 +157,13 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
         final response = await _repository.getMeasurements(
           event.organizationId,
         );
- final measurements= MeasurementModel.listFromJson(response);
+        final selectedIds = state.measurements
+            .where((m) => m.isSelect && m.id != null)
+            .map((m) => m.id!)
+            .toSet();
+        final measurements = MeasurementModel.listFromJson(response)
+            .map((m) => m.copyWith(isSelect: selectedIds.contains(m.id)))
+            .toList();
         emit(state.copyWith(
           measurementStatus: MeasurementStatus.success,
           measurements:measurements ,
@@ -170,6 +225,79 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       ));
 
     }
-
   }
+  Future<void> _onUpdateProduct(
+    UpdateProduct event,
+    Emitter<ProductState> emit,
+  ) async {
+    try {
+      final productId = state.editingProduct?.id ?? 0;
+      final orgId = state.editingProduct?.organizationId ??
+          state.measurements.firstOrNull?.organizationId ??
+          0;
+      final model = ProductModel(
+        name: state.productName,
+        description: state.productDescription,
+        measurements: state.measurements.map((e) {
+          return MeasurementProductModel(
+            displayOrder: e.id,
+            measurementId: e.id,
+            required: e.isSelect,
+          );
+        }).toList(),
+      );
+
+      final response = await _repository.updateProduct(
+        orgId,
+        productId,
+        productModel: model,
+      );
+
+      if (response.statusCode == 200) {
+        final productsResponse = await _repository.getProducts(orgId);
+        final rawList = (productsResponse.data['data'] as List<dynamic>?) ?? [];
+        final products = ProductModel.listFromJson(rawList);
+        emit(state.copyWith(
+          measurementStatus: MeasurementStatus.success,
+          isProductSaved: true,
+          products: products,
+        ));
+      }
+    } catch (e) {
+      emit(state.copyWith(
+        measurementStatus: MeasurementStatus.error,
+        measurementError: e.toString(),
+      ));
+    }
+  }
+
+void _onGetProducts(
+GetProductsEvent event,
+Emitter<ProductState> emit,
+) async {
+    try{
+      final response = await _repository.getProducts(event.organizationId);
+      if(response.statusCode==200){
+        if(response.data['data']!=null||(response.data['data'] as List).isNotEmpty){
+          final productList = ProductModel.listFromJson(response.data['data']);
+          emit(state.copyWith(
+            measurementStatus: MeasurementStatus.success,
+            products: productList
+          ));
+        } else {
+          emit(state.copyWith(
+              measurementStatus: MeasurementStatus.success,
+              products: [],
+          ));
+        }
+      }
+    }catch(e){
+      emit(state.copyWith(
+        measurementStatus: MeasurementStatus.error,
+        measurementError: e.toString(),
+      ));
+    }
+}
+
+
 }

@@ -23,6 +23,23 @@ class ProductRepository  {
     }
     return [];
   }
+  Future<Response> getProducts(int organizationId) async {
+    return apiClient.get(
+      AppUrls.getProduct(organizationId),
+    );
+  }
+
+  Future<Response> updateProduct(
+    int organizationId,
+    int productId, {
+    required ProductModel productModel,
+  }) async {
+    return apiClient.put(
+      AppUrls.updateProduct(organizationId, productId),
+      data: productModel.toJson(includeIds: true),
+    );
+  }
+
   Future<Response> saveMeasurement(int organizationId, {required String measurementName , required String measurementUnit}) async {
     final response = await apiClient.post(
       AppUrls.postNewMeasurement(organizationId),

@@ -44,6 +44,8 @@ class AppUrls {
   static String getMeasurement(int orgId) => '/organizations/${orgId}/measurements';
   static String postNewMeasurement(int orgId) => '/organizations/${orgId}/measurements';
   static String postNewProduct(int orgId) => '/organizations/${orgId}/products';
+  static String getProduct(int orgId) => '/organizations/${orgId}/products';
+  static String updateProduct(int orgId , int productId) => '/organizations/${orgId}/products/${productId}';
 
 
 

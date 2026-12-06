@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:hisab_kitab/features/product/data/measurement_model.dart';
+import 'package:hisab_kitab/features/product/data/product_model.dart';
 
 enum MeasurementStatus { initial, loading, success, error }
 
@@ -15,6 +16,9 @@ class ProductState extends Equatable {
   final String measurementUnit ;
   final List<MeasurementModel> addToMeasurementProduct;
   final bool isProductSaved;
+  final List<ProductModel> products;
+  final bool isProductsLoading;
+  final ProductModel? editingProduct;
 
 
   const ProductState({
@@ -29,6 +33,9 @@ class ProductState extends Equatable {
     this.measurementUnit='',
     this.addToMeasurementProduct=const <MeasurementModel>[],
     this.isProductSaved = false,
+    this.products = const [],
+    this.isProductsLoading = false,
+    this.editingProduct,
   });
 
   ProductState copyWith({
@@ -45,6 +52,10 @@ class ProductState extends Equatable {
     bool? isActive,
      List<MeasurementModel>? addToMeasurementProduct,
      bool? isProductSaved,
+     List<ProductModel>? products,
+     bool? isProductsLoading,
+     ProductModel? editingProduct,
+     bool clearEditingProduct = false,
   }) {
     return ProductState(
       measurementStatus: measurementStatus ?? this.measurementStatus,
@@ -61,6 +72,9 @@ class ProductState extends Equatable {
       isActive: isActive ?? this.isActive,
       addToMeasurementProduct: addToMeasurementProduct ?? this.addToMeasurementProduct,
       isProductSaved: isProductSaved ?? this.isProductSaved,
+      products: products ?? this.products,
+      isProductsLoading: isProductsLoading ?? this.isProductsLoading,
+      editingProduct: clearEditingProduct ? null : (editingProduct ?? this.editingProduct),
     );
   }
 
@@ -77,5 +91,8 @@ class ProductState extends Equatable {
     measurementUnit,
     addToMeasurementProduct,
     isProductSaved,
+    products,
+    isProductsLoading,
+    editingProduct,
       ];
 }

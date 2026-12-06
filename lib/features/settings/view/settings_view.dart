@@ -3,7 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisab_kitab/features/organization/bloc/organization_global_state.dart';
 import 'package:hisab_kitab/theme/theme.dart';
 import 'package:hisab_kitab/core/design/app_pading.dart';
+import 'package:hisab_kitab/core/common_component/common_data_table.dart';
 import 'package:hisab_kitab/core/common_component/common_widget.dart';
+import 'package:hisab_kitab/features/product/bloc/product_bloc.dart';
+import 'package:hisab_kitab/features/product/bloc/product_event.dart';
+import 'package:hisab_kitab/features/product/bloc/product_state.dart';
+import 'package:hisab_kitab/features/product/data/product_model.dart';
 import 'package:hisab_kitab/core/common_component/app_animated_button.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_bloc.dart';
 import 'package:hisab_kitab/features/auth/bloc/auth_event.dart';
@@ -70,9 +75,13 @@ class _SettingsViewState extends State<SettingsView> {
                                   return const SizedBox.shrink();
                                 }
                                 return _buildTabItem(
-                                  'ADD PRODUCT',
-                                  Icons.add_box_outlined,
-                                  onTap: () => ProductDialog.show(context),
+                                  'PRODUCTS',
+                                  Icons.inventory_2_outlined,
+                                  onTap: () {
+                                    setState(() => _activeTab = 'PRODUCTS');
+                                    final orgId = orgState.activeOrganization?.id ?? 0;
+                                    context.read<ProductBloc>().add(GetProductsEvent(orgId));
+                                  },
                                 );
                               },
                             ),
@@ -106,7 +115,9 @@ class _SettingsViewState extends State<SettingsView> {
 
                 // Right Panel details
                 Expanded(
-                  child: Column(
+                  child: _activeTab == 'PRODUCTS'
+                      ? _buildProductsPanel(context, isDark)
+                      : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Panel 1: Profile Information
@@ -144,6 +155,86 @@ class _SettingsViewState extends State<SettingsView> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildProductsPanel(BuildContext context, bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Products',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            AppAnimatedButton(
+              text: 'Add Product',
+              icon: Icons.add_rounded,
+              onTap: () => ProductDialog.show(context),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        BlocBuilder<ProductBloc, ProductState>(
+          builder: (context, state) {
+            return CommonDataTable<ProductModel>(
+              isLoading: state.isProductsLoading,
+              items: state.products,
+              emptyMessage: 'No products found',
+              columns: [
+                TableColumnConfig(
+                  title: 'Name',
+                  flex: 2,
+                  cellBuilder: (_, p) => Text(
+                    p.name ?? '',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                TableColumnConfig(
+                  title: 'Description',
+                  flex: 3,
+                  cellBuilder: (_, p) => Text(p.description ?? ''),
+                ),
+                TableColumnConfig(
+                  title: 'Measurements',
+                  flex: 1,
+                  cellBuilder: (_, p) =>
+                      Text('${p.measurements?.length ?? 0}'),
+                ),
+                TableColumnConfig(
+                  title: 'Actions',
+                  width: 120,
+                  cellBuilder: (_, p) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'View',
+                        icon: const Icon(Icons.visibility_outlined, size: 18),
+                        onPressed: () => ProductDialog.show(
+                          context,
+                          mode: ProductDialogMode.view,
+                          product: p,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Update',
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        onPressed: () => ProductDialog.show(
+                          context,
+                          mode: ProductDialogMode.edit,
+                          product: p,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 

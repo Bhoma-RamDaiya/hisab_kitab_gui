@@ -12,30 +12,47 @@ import 'package:hisab_kitab/features/organization/bloc/organization_bloc.dart';
 import 'package:hisab_kitab/features/product/bloc/product_bloc.dart';
 import 'package:hisab_kitab/features/product/bloc/product_event.dart';
 import 'package:hisab_kitab/features/product/bloc/product_state.dart';
+import 'package:hisab_kitab/features/product/data/product_model.dart';
 import 'package:hisab_kitab/theme/theme.dart';
+
+enum ProductDialogMode { add, edit, view }
 
 class ProductDialog {
   ProductDialog._();
 
-  static Future<void> show(BuildContext context) {
+  static Future<void> show(
+    BuildContext context, {
+    ProductDialogMode mode = ProductDialogMode.add,
+    ProductModel? product,
+  }) {
     final productBloc = context.read<ProductBloc>();
     final orgId =
         context.read<OrganizationBloc>().state.activeOrganization?.id ?? 0;
 
-    productBloc.add(const ResetProductFormEvent());
+    productBloc.add(InitProductFormEvent(product: product));
     productBloc.add(GetMeasurementsEvent(orgId));
+
+    final title = switch (mode) {
+      ProductDialogMode.add => 'Add Product',
+      ProductDialogMode.edit => 'Edit Product',
+      ProductDialogMode.view => 'View Product',
+    };
 
     return AppDialog.show<void>(
       context,
-      title: 'Add Product',
+      title: title,
       size: AppDialogSize.small,
       content: BlocProvider.value(
         value: productBloc,
-        child: _ProductDialogBody(organizationId: orgId),
+        child: _ProductDialogBody(
+          organizationId: orgId,
+          mode: mode,
+          product: product,
+        ),
       ),
       footer: BlocProvider.value(
         value: productBloc,
-        child: const _ProductDialogFooter(),
+        child: _ProductDialogFooter(mode: mode),
       ),
     );
   }
@@ -43,11 +60,20 @@ class ProductDialog {
 
 class _ProductDialogBody extends StatelessWidget {
   final int organizationId;
+  final ProductDialogMode mode;
+  final TextEditingController nameController;
+  final TextEditingController descriptionController;
   final TextEditingController measurementController = TextEditingController();
   final TextEditingController measurementUnitController =
       TextEditingController();
 
-  _ProductDialogBody({required this.organizationId});
+  _ProductDialogBody({
+    required this.organizationId,
+    required this.mode,
+    ProductModel? product,
+  })  : nameController = TextEditingController(text: product?.name ?? ''),
+        descriptionController =
+            TextEditingController(text: product?.description ?? '');
 
   String _measurementLabel(dynamic item) {
     if (item is Map<String, dynamic>) {
@@ -86,25 +112,33 @@ class _ProductDialogBody extends StatelessWidget {
             LabelCustomWidget(
               isMobileView: false,
               label: 'Product Name *',
-              widget: AppTextFieldFormWidget(
-                hint: 'Enter product name',
-                onChanged: (value) {
-                  context.read<ProductBloc>().add(ProductNameChanged(value));
-                },
+              widget: IgnorePointer(
+                ignoring: mode == ProductDialogMode.view,
+                child: AppTextFieldFormWidget(
+                  controller: nameController,
+                  hint: 'Enter product name',
+                  onChanged: (value) {
+                    context.read<ProductBloc>().add(ProductNameChanged(value));
+                  },
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             LabelCustomWidget(
               label: 'Product Description',
               isMobileView: false,
-              widget: AppTextFieldFormWidget(
-                hint: 'Enter product description',
-                maxLines: 3,
-                onChanged: (value) {
-                  context.read<ProductBloc>().add(
-                    ProductDescriptionChanged(value),
-                  );
-                },
+              widget: IgnorePointer(
+                ignoring: mode == ProductDialogMode.view,
+                child: AppTextFieldFormWidget(
+                  controller: descriptionController,
+                  hint: 'Enter product description',
+                  maxLines: 3,
+                  onChanged: (value) {
+                    context.read<ProductBloc>().add(
+                      ProductDescriptionChanged(value),
+                    );
+                  },
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -189,6 +223,7 @@ class _ProductDialogBody extends StatelessWidget {
             AppSwitch(
               label: 'Active Status',
               value: state.isActive,
+              enabled: mode != ProductDialogMode.view,
               onChanged: (value) {
                 context.read<ProductBloc>().add(ProductSwitchChanged(value));
               },
@@ -258,7 +293,7 @@ class _ProductDialogBody extends StatelessWidget {
               ),
               trailing: AppCheckbox(
                 value: item.isSelect,
-                enabled: item.active ?? false,
+                enabled: mode != ProductDialogMode.view && (item.active ?? false),
                 onChanged: (_) {
                   context.read<ProductBloc>().add(
                         AddMeasurementToProduct(item),
@@ -272,10 +307,24 @@ class _ProductDialogBody extends StatelessWidget {
 }
 
 class _ProductDialogFooter extends StatelessWidget {
-  const _ProductDialogFooter();
+  final ProductDialogMode mode;
+
+  const _ProductDialogFooter({required this.mode});
 
   @override
   Widget build(BuildContext context) {
+    if (mode == ProductDialogMode.view) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          AppOutlinedButton(
+            onTap: () => Navigator.of(context, rootNavigator: true).pop(),
+            text: 'Close',
+          ),
+        ],
+      );
+    }
+
     return BlocListener<ProductBloc, ProductState>(
       listenWhen: (previous, current) =>
           !previous.isProductSaved && current.isProductSaved,
@@ -305,10 +354,16 @@ class _ProductDialogFooter extends StatelessWidget {
             AppOutlinedButton(
               onTap: canSave
                   ? () {
-                context.read<ProductBloc>().add(AddProduct());
+                      if (mode == ProductDialogMode.edit) {
+                        context.read<ProductBloc>().add(const UpdateProduct());
+                      } else {
+                        context.read<ProductBloc>().add(AddProduct());
+                      }
                     }
                   : null,
-              text: 'Save Product',
+              text: mode == ProductDialogMode.edit
+                  ? 'Update Product'
+                  : 'Save Product',
             ),
           ],
         );
